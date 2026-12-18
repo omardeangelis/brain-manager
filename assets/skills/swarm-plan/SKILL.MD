@@ -1,71 +1,41 @@
 ---
 name: swarm-plan
-description: >
-  [EXPLICIT INVOCATION ONLY] Creates dependency-aware implementation plans optimized for parallel
-  multi-agent execution.
-metadata:
-  invocation: explicit-only
+description: Creates a dependency-aware implementation plan (task ids, depends_on, validation, complexity tier, parallel waves) that several agents can execute at once, saved as `<topic>-plan.md`. Use when the user asks for a "swarm plan", a plan for parallel or multi-agent execution, or a task breakdown with explicit dependencies. It is the planner phase `create-plan` wraps; for a spec's `PLAN.md` use `create-plan` instead. Plans only, never implements.
 ---
 
 # Swarm-Ready Planner
 
-Create implementation plans with explicit task dependencies optimized for parallel agent execution. This skill can be ran inside or outside of Plan Mode. 
+Create implementation plans with explicit task dependencies for parallel agent execution. Works inside or outside Plan Mode.
 
-## Core Principles
+## Principles
 
-1. **Explore Codebase**: Investigate architecture, patterns, existing implementations, dependencies, and frameworks in use.
-2. **Fresh Documentation First**: Use Context7 for ANY external library, framework, or API before planning tasks
-3. **Ask Questions**: Clarify ambiguities and seek clarification on scope, constraints, or priorities throughout the planning process. At any time.
-4. **Explicit Dependencies**: Every task declares what it depends on, enabling maximum parallelization
-5. **Atomic Tasks**: Each task is independently executable by a single agent
-6. **Rated Complexity**: Each task names the cheapest model tier that can execute it safely
-7. **Review Before Yield**: A subagent reviews the plan for gaps before finalizing
+1. **Explore the codebase**: architecture, patterns, existing implementations, frameworks in use.
+2. **Fresh docs first**: use Context7 (or web search if unavailable) for ANY external library, framework, or API before planning tasks, so APIs and parameters are version-accurate.
+3. **Ask, don't assume**: clarify scope, constraints, and priorities at any point. Offer a recommendation with every question. Use AskUserQuestion / request_user_input if available.
+4. **Explicit dependencies**: every task declares `depends_on`, enabling maximum parallelism.
+5. **Atomic tasks**: each is executable independently by a single agent.
+6. **Rated complexity**: each task names the cheapest model tier that can run it safely.
+7. **Review before yield**: a subagent reviews the plan for gaps before you finalize.
 
 ## Process
 
-### 1. Research
+1. **Research** the codebase. If the architecture is unclear or missing, STOP and ask the user before moving on; otherwise continue.
+2. **Fetch docs** for external dependencies (Context7).
+3. **Clarify**: anything ambiguous or doable several ways gets a question now, not an assumption.
+4. **Write the plan** with the task format below.
+5. **Save** to `<topic>-plan.md` in the CWD.
+6. **Subagent review** (below), then revise on actionable feedback.
 
-**Codebase investigation:**
-- Architecture, patterns, existing implementations
-- Dependencies and frameworks in use
+### Task format
 
-### 1a. Optional: Stop to Clarification Questions
+Every task MUST have:
+- **id**: unique (`T1`, `T2.1`)
+- **depends_on**: task IDs that must finish first (`[]` for root tasks)
+- **description**: what it accomplishes
+- **location**: file paths involved
+- **validation**: how to verify completion
+- **complexity**: `low` | `medium` | `high` (executor tier, below)
 
-- If the architecture is unclear or missing STOP AND YIELD to the user, and request user input (AskUserQuestions) before moving on. Always offer recommendations for clarification questions.
-- If architecture is present, skip 1a and move onto next step. 
-
-### 2. Documentation
-
-**Documentation retrieval (REQUIRED for external dependencies):**
-
-Use Context7 skill or MCP to fetch current docs for any libraries/frameworks or APIs that are or will be used in project. If Context7 is not available, use web search.
-
-This ensures version-accurate APIs, correct parameters, and current best practices.
-
-### 3. STOP and Request User Input
-
-When anything is unclear or could reasonably be done multiple ways:
-- Stop and ask clarifying questions immediately
-- Do not make assumptions about scope, constraints, or priorities
-- Questions should reduce risk and eliminate ambiguity
-- Always offer recommendations for clarification questions.
-- Use request_user_input or AskUserQuestion tool if available. 
-
-### 4. Create Dependency-Aware Plan
-
-Structure the plan with explicit task dependencies using this format:
-
-#### Task Dependency Format
-
-Each task MUST include:
-- **id**: Unique identifier (e.g., `T1`, `T2.1`)
-- **depends_on**: Array of task IDs that must complete first (empty `[]` for root tasks)
-- **description**: What the task accomplishes
-- **location**: File paths involved
-- **validation**: How to verify completion
-- **complexity**: `low` | `medium` | `high` — the executor tier (see below)
-
-**Example:**
 ```
 T1: [depends_on: []] Create database schema migration
 T2: [depends_on: []] Install required packages
@@ -76,25 +46,21 @@ T6: [depends_on: [T2, T5]] Add API endpoints
 T7: [depends_on: [T6]] Write integration tests
 ```
 
-Tasks with empty/satisfied dependencies can run in parallel (T1, T2 above).
+Tasks with empty or satisfied dependencies run in parallel (T1, T2).
 
-#### Task complexity (executor tier)
+### Task complexity (executor tier)
 
-Rate every task so the executor can delegate it to the cheapest model that will get it right. Rate the task as written, after its scope and validation are concrete:
+Rate every task, as written once its scope and validation are concrete, so the executor can delegate it to the cheapest model that will get it right:
 
-- `low` — mechanical and localized: one or two files, an existing pattern to copy, behavior fully pinned by the validation (wiring, config, copy, small utils, renames, straightforward CRUD). A fast, cheap model is enough.
-- `medium` — multi-file logic, moderate coupling, async or data-fetching nuance, UI interaction states, a new pattern inside an established module. A balanced mid-tier model.
-- `high` — security or permissions, schema / migrations / data integrity, concurrency, public API or contract changes, cross-domain work, a design decision left to the implementer, or anything where a missed defect is expensive. The strongest model.
+- `low`: mechanical and localized: one or two files, an existing pattern to copy, behavior fully pinned by the validation (wiring, config, copy, small utils, renames, straightforward CRUD). A fast, cheap model is enough.
+- `medium`: multi-file logic, moderate coupling, async or data-fetching nuance, UI interaction states, a new pattern inside an established module. A balanced mid-tier model.
+- `high`: security or permissions, schema / migrations / data integrity, concurrency, public API or contract changes, cross-domain work, a design decision left to the implementer, or anything where a missed defect is expensive. The strongest model.
 
-When torn between two levels, pick the higher one. A task that keeps landing on `high` because it is broad is usually two tasks.
+When torn between two levels, pick the higher. A task that keeps landing on `high` because it is broad is usually two tasks.
 
-### 4. Save Plan
+### Subagent review
 
-Save to `<topic>-plan.md` in the CWD.
-
-### 5. Subagent Review
-
-After saving, spawn a subagent to review the plan:
+After saving, spawn a subagent:
 
 ```
 Review this implementation plan for:
@@ -108,9 +74,6 @@ Provide specific, actionable feedback. Do not ask questions.
 Plan location: [file path]
 Context: [brief context about the task]
 ```
-
-If the subagent provides actionable feedback, revise the plan before yielding.
-
 
 ## Plan Template
 
@@ -127,12 +90,10 @@ If the subagent provides actionable feedback, revise the plan before yielding.
 
 ## Dependency Graph
 
-```
-[Visual representation of task dependencies]
+[Visual representation of task dependencies, e.g.]
 T1 ──┬── T3 ──┐
      │        ├── T5 ── T6 ── T7
 T2 ──┴── T4 ──┘
-```
 
 ## Tasks
 
@@ -146,27 +107,7 @@ T2 ──┴── T4 ──┘
 - **log**: [leave empty, to be filled out later]
 - **files edited/created**: [leave empty, to be filled out later]
 
-### T2: [Name]
-- **depends_on**: []
-- **location**: [file paths]
-- **description**: [what to do]
-- **validation**: [how to verify]
-- **complexity**: [low | medium | high]
-- **status**: Not Completed
-- **log**: [leave empty, to be filled out later]
-- **files edited/created**: [leave empty, to be filled out later]
-
-### T3: [Name]
-- **depends_on**: [T1]
-- **location**: [file paths]
-- **description**: [what to do]
-- **validation**: [how to verify]
-- **complexity**: [low | medium | high]
-- **status**: Not Completed
-- **log**: [leave empty, to be filled out later]
-- **files edited/created**: [leave empty, to be filled out later]
-
-[... continue for all tasks ...]
+[... one block per task ...]
 
 ## Parallel Execution Groups
 
@@ -175,7 +116,6 @@ T2 ──┴── T4 ──┘
 | 1 | T1, T2 | Immediately |
 | 2 | T3, T4 | Wave 1 complete |
 | 3 | T5 | T3, T4 complete |
-| ... | ... | ... |
 
 ## Testing Strategy
 - [How to test]
@@ -185,11 +125,8 @@ T2 ──┴── T4 ──┘
 - [What could go wrong + how to handle]
 ```
 
-## Important
+## Rules
 
-- Every task must have explicit `depends_on` field
-- Every task must have a `complexity` rating
-- Root tasks (no dependencies) can be executed in parallel immediately
-- Do NOT implement - only create the plan
-- Always use Context7 for external dependencies before finalizing tasks
-- Always ask questions where ambiguity exists
+- Every task has an explicit `depends_on` and a `complexity`.
+- Do NOT implement; only create the plan.
+- Use Context7 for external dependencies before finalizing tasks; ask wherever ambiguity remains.

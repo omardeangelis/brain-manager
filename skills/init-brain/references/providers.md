@@ -31,11 +31,7 @@ The only mandatory root-file symlink is `CLAUDE.md → AGENTS.md` (Claude ignore
 
 ## Choosing in Step 1
 
-`brain scan` emits a `provider` line per detected tool (`skills-capable` / `router-only`) and a `canonical-skills` line.
-
-- **Providers detected** → recommend wiring **all** of them; pass their ids to `--providers`.
-- **None detected** → ask which tools the user uses. Common answers: `claude`, `codex`, `cursor`, `copilot`, `gemini`, `windsurf`. Default to `claude` if unsure.
-- **`canonical-skills … absent` but `brain/` exists** → a legacy (pre-`.agents/`) install; `brain upgrade` migrates it (see SKILL.md Step 2).
+SKILL.md Step 1 has the rule (detected → wire all; none → ask, default `claude`). When asking, the common answers are `claude`, `codex`, `cursor`, `copilot`, `gemini`, `windsurf`. A `canonical-skills … absent` line with `brain/` present is a legacy (pre-`.agents/`) install that `brain upgrade` migrates (SKILL.md Step 2).
 
 `brain link --providers <ids>` is additive — run it any time to wire more tools later; already-wired providers stay `up-to-date`.
 

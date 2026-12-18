@@ -19,10 +19,6 @@ Preserve `$tdd` behavior:
 
 `tdd_target` must name one public behavior to prove first.
 
-`review_mode` must be:
-
-- `cli` for tests, commands, APIs, or non-visual validation
-- `browser` for interactive UI validation via `$agent-browser`
-- `mixed` when both are required
+`review_mode` follows the modes in `SKILL.md` → Review modes.
 
 `complexity` must be `low`, `medium`, or `high`, rated with the `$swarm-plan` rubric (Task complexity). Confirm or raise it once `tdd_target` is set: a task whose first failing test pins the behavior completely can stay `low`; a task whose target still leaves design choices to the implementer cannot. `implement-spec` uses it to pick the model tier of the worker that executes the task.

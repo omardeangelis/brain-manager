@@ -1,6 +1,6 @@
 ---
 name: ui-review
-description: The bar and the tested probes for reviewing the static UI of a rendered page — placement and geometry, responsive widths and wrapping, contrast, focus-indicator visibility, target size and hit area, accessible-name markup, and browser and device rendering — measured in a real browser with `agent-browser` before anything is judged. Its users are the `ui-reviewer` agent (prototype review and live-surface review) and the UI pass that `adversarial-verifier` runs inside `adversarial-review`. Use when reviewing or verifying how a rendered page, prototype or component looks and responds at rest — a focus ring that is clipped, missing or smaller than the control, a row that wraps only at some widths, an overlay pressed against the viewport edge or stale after a resize, text below its contrast ratio, dead padding in a row that highlights as a whole, a target below the project's size, an accessible name that differs from the visible label, content that jumps with nothing animating. Not for UX (`ux-advisor`) or motion and interaction craft (`design-engineer`).
+description: Static-UI bar and tested probes for a rendered page (placement, wrapping across widths, contrast, focus rings, target size and hit area, accessible names, device rendering), measured with `agent-browser`. Loaded by the `ui-reviewer` agent and the UI pass of `adversarial-review`. Use when a focus ring is clipped, a row wraps at some widths, an overlay hits the viewport edge, contrast fails, a target is too small, or content jumps with nothing animating. Not UX (`ux-advisor`) or motion (`design-engineer`).
 ---
 
 # UI review
@@ -9,24 +9,17 @@ The bar for the static UI of a rendered surface, and the probes that measure it.
 
 ## Contract
 
-- **Role:** the static-UI bar (seven classes, one page each under `references/`) and the scripts that measure it
-- **Entrypoint type:** model-invocable reference with scripts; no workflow of its own beyond the run order below
-- **Consumers:** the **`ui-reviewer`** agent, at the prototype review (`prototype` Phase 6) and the live-surface review; the **UI pass** of `adversarial-review`, run by `adversarial-verifier` (see "The UI pass in `adversarial-review`")
-- **Delegates to:** nothing. UX goes to `ux-advisor`, motion and interaction craft to `design-engineer`
-- **Writes:** nothing in the project. Screenshots and probe output go to an absolute temporary folder outside the project tree
-- **Never:** downloads or installs anything during a review: no CDN script, no package, no device tooling
+- **Role:** the static-UI bar (seven classes, one page each under `references/`) and the scripts that measure it. No workflow of its own beyond the run order below.
+- **Consumers:** the **`ui-reviewer`** agent, at the prototype review (`prototype` Phase 6) and the live-surface review; the **UI pass** of `adversarial-review`, run by `adversarial-verifier` (see "The UI pass in `adversarial-review`").
+- **Delegates to:** nothing. UX goes to `ux-advisor`, motion and interaction craft to `design-engineer`.
+- **Writes:** nothing in the project. Screenshots and probe output go to an absolute temporary folder outside the project tree.
+- **Never** downloads or installs anything during a review: no CDN script, no package, no device tooling.
 
 ## Before the first command
 
 1. Before the first `agent-browser` command, run `agent-browser skills get core` and follow it: it is the usage guide for the installed version.
 2. Read `brain/brain.config.json` (keys in `brain/AGENTS.md` → Project configuration). If it is absent, use the defaults listed there.
-3. Read `brain/chore/ui-review.md` when it exists:
-   - **Project bar:** minimum width, target-size standard, supported engines and devices, design-system rules. Each value replaces the default this skill gives;
-   - **Component traps:** known quirks of the project's components;
-   - **Kept examples:** findings that changed the product, as calibration;
-   - **Suppressed findings:** never report one again.
-
-   Without the page, the defaults of this skill apply.
+3. Read `brain/chore/ui-review.md` when it exists. Each value of its **Project bar** (minimum width, target-size standard, supported engines and devices, design-system rules) replaces this skill's default; check its **Component traps** first; calibrate on its **Kept examples**; never report one of its **Suppressed findings** again unless you have new evidence, and then say so. Without the page, this skill's defaults apply.
 4. `<skillsDir>` below is where the skills are installed: the `skillsDir` in `brain/.brain-manifest.json` (`.agents/skills` by default), or the `--skills-dir` given to `brain install-skill`.
 5. Create the run's folder with `mktemp -d` and use its absolute path for every screenshot and every `shots` argument.
 6. Without `agent-browser` on `PATH`, open the review with a `DEGRADED` banner and give code-grounded hypotheses only, with no measured value.
@@ -77,67 +70,28 @@ bash <skillsDir>/ui-review/scripts/probe.sh <probe> '<json-args>' [--session <na
 - **Always through `bash`.** Installed files are written without the exec bit, so running a script directly fails in projects.
 - **The page:** the probe runs on the page already open in the session. Open it first with `agent-browser --session <name> open <url>`. Without `--session`, the default session is used.
 - **Sessions:** one per reviewer, named for the run, and closed at the end with `agent-browser --session <name> close`. Two reviewers in parallel never share one.
-- **Arguments:** one JSON object, single-quoted. Selectors are CSS selectors. `node` parses them, so `node` must be on `PATH`.
+- **Arguments:** one JSON object, single-quoted. Selectors are CSS selectors. `node` parses them, so `node` must be on `PATH`. Every argument and default, what each probe does, and every field it returns: [PROBES.md](PROBES.md).
 - **Output:** exactly one JSON document on stdout, with `probe` set. A failure prints `{"probe", "error"}` and exits 1: report the error, never a value it did not return.
 - **Viewport and state:** every probe restores the viewport. `resize` and `edge` reload the page, so a state forced in memory is lost: reach it through the trigger list or the URL, and force it again before the next probe.
 - **Screenshots:** `shots` is an absolute folder; a relative path is refused.
-- **How it works:** each probe has an in-page half, `probes/<probe>.js`, a function the runner wraps and pipes to `agent-browser eval --stdin`. The runner drives the viewport, the reloads, the Tab presses and the clicks.
+- **How it works:** each probe's in-page half, `probes/<probe>.js`, is a function the runner wraps and pipes to `agent-browser eval --stdin`; the runner drives the viewport, the reloads, the Tab presses and the clicks.
 
-### `width-sweep` (`probes/width-sweep.js`)
+The probes, with a typical call:
 
-`bash <skillsDir>/ui-review/scripts/probe.sh width-sweep '{"targets": ["<container>"], "min": 280, "max": 1440}'`
-- **Args:** `targets` (required: containers whose children form rows); `min` (280); `max` (1440); `height` (800); `breakpoints` (default: read from the stylesheets' media queries); `fontScale` (1.25; `false` skips the second pass); `settle` (ms, 0).
-- **What it does:** steps of at most 16 px below 480 px and 60 px above, every breakpoint ±1 px, a binary search down to 1 px wherever a row count or box signature changes, then the whole sweep again at `fontScale` × the root font size.
-- **Returns:** `passes[]`, one per font scale, each with `targets[].ranges[]`: `{from, to, rows, containerWidth: [at from, at to], overflowX}`. Also `breakpoints`, `breakpointSource`, and `unreadableSheets` (cross-origin sheets: pass `breakpoints` yourself).
-
-### `resize` (`probes/resize.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh resize '{"trigger": "<sel>", "overlay": "<sel>", "wide": 1440, "narrow": 280, "shots": "/abs/dir"}'`
-- **Args:** `trigger` (a selector, or a list clicked in order); `overlay` (required); `wide` (1440); `narrow` (280); `height` (800); `settle` (300 ms); `shots`.
-- **What it does:** reloads at the wide width and opens the overlay, resizes to the narrow width, then reloads there and opens it again.
-- **Returns:** `opened`, `resized` and `fresh`, each `{viewport, visible, box}`; `delta` (resized − fresh); `matchesFresh` (within 1 px); `pastViewport: {resized, fresh}`; `shots`.
-
-### `edge` (`probes/edge.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh edge '{"trigger": "<sel>", "overlay": "<sel>", "viewport": [375, 667], "shots": "/abs/dir"}'`
-- **Args:** `trigger` and `overlay` (required); `viewport` (`[w, h]`, default the current one); `inset` (8: the trigger's distance from the edge); `placements` (`top`, `middle`, `bottom`); `settle` (0); `reload` (true); `shots`.
-- **What it does:** for each placement, reloads, scrolls the trigger to that position, clicks it and measures the overlay.
-- **Returns:** `viewport`, and `placements[]`: `{placement, reached, trigger, visible, overlay, distance: {top, right, bottom, left}, coversTrigger, shot}`. A negative distance is past the edge.
-
-### `focus-ring` (`probes/focus-ring.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh focus-ring '{"scope": "<surface>", "shots": "/abs/dir"}'`
-- **Args:** `controls` (a list of selectors), or `scope` (default `body`: every tabbable control inside it, in Tab order); `maxTabs` (3); `shots`.
-- **What it does:** reaches each control with real `press Tab` presses, takes a screenshot, blurs it (focus moves to the body), takes a second one, and compares the two crops.
-- **Returns,** per control: `reached` and `focusVisible`; `ringKind` (`outline`, `box-shadow` or `none`); `ringOwner` (the control, or the label or ancestor whose ring appears only with focus); `ring`, `ringWidth`, `ringStyle`; `clipAncestor`, `clippedPx` and `clippedFraction`; `obscuredFraction` and `obscuredBy` (fixed or sticky layers); `target` (the control and its labels) and `enclosesTarget`; `cropDiffPct`, with the kept crops under `shots`. A control not reached gives `reached: false`, with `tabbable: false` or the `active` element that took focus.
-
-### `hit-area` (`probes/hit-area.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh hit-area '{"control": "<input>", "hover": "<row>", "standard": 24}'`
-- **Args:** `control` (required: the input or button); `hover` (what looks clickable, the element that highlights; default the control); `standard` (24; pass the Project bar's); `step` (4 px); `clicks` (at most 8).
-- **What it does:** samples `elementFromPoint` on a grid over the hover box, with no clicks, then confirms with real mouse clicks at the centre and at points inside and outside the responding region, clicking again wherever the state toggled.
-- **Returns:** `hoverBox`, `coverage` (the share of the hover box that responds), `respondingBox`, `respondingSize`, `respondingElements`, `meetsStandard`, `clicks[]` (`{x, y, where, expected, responded, toggled, restored}`), `clicksAgree` and `stateRestored`.
-
-### `contrast` (`probes/contrast.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh contrast '{"targets": ["<text>"], "states": ["default", "hover", "focus"], "themes": ["light", "dark"]}'`
-- **Args:** `targets` (required: text elements); `states` (default `["default"]`; `hover`, `focus` through a real Tab, or `{"name", "cli" | "js"}` for any other state); `themes` (`light` and `dark` set `prefers-color-scheme`; `{"name", "media", "cli" | "js"}` switches a class-based theme; default the current one); `maxTabs` (3).
-- **What it does:** composites the background through every ancestor, per theme and state. A media theme is restored afterwards; a `cli` or `js` theme is yours to undo.
-- **Returns:** `measurements[]`, one per theme × state × target: `selector`, `theme`, `state`, `text`, `color`, `background`, `backgroundFrom`, `ratio`, `fontSizePx`, `fontWeight`, `large`, `required`, `passes`, `needsReview` and its `reasons`.
-
-### `layout-jump` (`probes/layout-jump.js`)
-
-`bash <skillsDir>/ui-review/scripts/probe.sh layout-jump '{"watch": ["<dialog>", "<action>"], "action": {"cli": "click <sel>"}}'`
-- **Args:** `watch` (selectors whose boxes are compared); `action` (required: `{"cli": "<agent-browser subcommand>"}` or `{"js": "<page expression>"}`; it must not navigate or reload, which drops the observer); `settleMs` (600).
-- **What it does:** installs a layout-shift observer and a per-frame log of running animations, runs the action, waits, and reads both.
-- **Returns:** `shifts[]` (`{at, value, hadRecentInput, animating, animations, sources[]}`), `instant` and `animated` counts, `boxes[]` (`{selector, before, after, delta}`), and `runningElsewhere` (unrelated animations, such as a spinner, which do not count).
-- **Limit:** the layout-shift API reports nothing for `transform` or `opacity` animations. A shift during an animation proves motion; a transform-only animation shows no shift at all, so "no shift" does not prove "no motion".
-
-### `axe.sh`
-
-`bash <skillsDir>/ui-review/scripts/axe.sh '{"scope": "<sel>", "rules": ["color-contrast"], "project": "/abs/project/root"}' [--session <name>]`
-- **Args:** `scope` (default the document); `tags` (WCAG tags such as `wcag2a`, `wcag2aa`, `wcag22aa`); `rules` (rule ids: the injected axe runs exactly these, while `a11y` only filters its results by them, so widen its run with `tags`); `project` (absolute, default the working directory). The `AXE_CORE_DIR` environment variable points at a folder holding `axe.min.js`.
-- **Returns:** `{source, version, scope, violations[], needsReview[]}`, each item with `id`, `impact`, `help` and `nodes[]` (`target`, an `html` excerpt, `failureSummary`, and check `data` such as the colours and ratio). With no source: `{"source": "none", "agentBrowser": "<version>", "looked": [...]}`.
+- **`width-sweep`** (`probes/width-sweep.js`): rows and horizontal overflow of each container over the width range, as width ranges, then again at 1.25 × the root font size. When `unreadableSheets` is above 0, pass `breakpoints` yourself.
+  `bash <skillsDir>/ui-review/scripts/probe.sh width-sweep '{"targets": ["<container>"], "min": 280, "max": 1440}'`
+- **`resize`** (`probes/resize.js`): an overlay opened wide, then resized narrow, against a fresh load at the narrow width.
+  `bash <skillsDir>/ui-review/scripts/probe.sh resize '{"trigger": "<sel>", "overlay": "<sel>", "wide": 1440, "narrow": 280, "shots": "/abs/dir"}'`
+- **`edge`** (`probes/edge.js`): an overlay's distance to each viewport edge with its trigger at the top, middle and bottom.
+  `bash <skillsDir>/ui-review/scripts/probe.sh edge '{"trigger": "<sel>", "overlay": "<sel>", "viewport": [375, 667], "shots": "/abs/dir"}'`
+- **`focus-ring`** (`probes/focus-ring.js`): each control reached by real Tab presses; ring kind, clipping, covering layers, whether it encloses the target, and a focused/blurred crop diff.
+  `bash <skillsDir>/ui-review/scripts/probe.sh focus-ring '{"scope": "<surface>", "shots": "/abs/dir"}'`
+- **`hit-area`** (`probes/hit-area.js`): the share of the hover box that responds, and the responding size against `standard` (pass the Project bar's), confirmed by real clicks (a toggled state is clicked back).
+  `bash <skillsDir>/ui-review/scripts/probe.sh hit-area '{"control": "<input>", "hover": "<row>", "standard": 24}'`
+- **`contrast`** (`probes/contrast.js`): text contrast against the background composited through every ancestor, per state and theme. A media theme is restored afterwards; a `cli` or `js` theme is yours to undo.
+  `bash <skillsDir>/ui-review/scripts/probe.sh contrast '{"targets": ["<text>"], "states": ["default", "hover", "focus"], "themes": ["light", "dark"]}'`
+- **`layout-jump`** (`probes/layout-jump.js`): layout shifts and box deltas caused by an action, each shift marked animating or instant. The action must not navigate or reload, which drops the observer. The layout-shift API reports nothing for `transform` or `opacity` animations, so "no shift" does not prove "no motion".
+  `bash <skillsDir>/ui-review/scripts/probe.sh layout-jump '{"watch": ["<dialog>", "<action>"], "action": {"cli": "click <sel>"}}'`
 
 ### The fixture self-check
 
@@ -172,6 +126,8 @@ If the fixture disagrees with `expected.json` (±1 px), the probe or the CLI ver
 
 ## axe
 
+`bash <skillsDir>/ui-review/scripts/axe.sh '{"scope": "<sel>", "rules": ["color-contrast"], "project": "/abs/project/root"}' [--session <name>]` (arguments and output: [PROBES.md](PROBES.md) → `axe.sh`).
+
 - **Role:** a second opinion and a source of "needs review" items, never the only check, and it never replaces a probe. Its violations are candidates that pass the evidence gate like any other finding; its "needs review" items go to the `contrast` probe or a screenshot.
 - **Source, in order (`axe.sh` picks it):**
   1. `agent-browser a11y`, on 0.33.0 or later (it does not run on iOS sessions);
@@ -183,7 +139,7 @@ If the fixture disagrees with `expected.json` (±1 px), the probe or the CLI ver
 
 ## Device route
 
-- **What needs a real engine:** Safari's focus behaviour (it does not focus a clicked button), the virtual keyboard, Safari's collapsing toolbars and the safe areas. Desktop Chromium shows none of them.
+What needs a real engine, and why: [browser-and-device.md](references/browser-and-device.md).
 - **The installed-check:** `appium` is on `PATH` (`command -v appium`), and `appium driver list --installed` lists `xcuitest`. Both must hold.
 - **When it holds:** review in Mobile Safari in the iOS Simulator, `agent-browser -p ios --device "<name>" open <url>` (names from `agent-browser device list`).
 - **Otherwise never run `-p ios`:** its launcher may download Appium. Never install Appium, the driver, or any other device tooling.
@@ -212,7 +168,7 @@ Every finding passes all of these; one that fails any becomes an open question w
 
 Before reporting, for every finding that passed the gate:
 - [ ] It is not an intentional region: a scroll area, a carousel, truncation by design, a decorative overflow.
-- [ ] It is not in the Project bar's accepted exceptions or in Suppressed findings.
+- [ ] It is not in the Project bar's accepted exceptions or in Suppressed findings (unless it carries new evidence, said so).
 - [ ] It is not UX (task, outcome, what the copy means), not motion (it changed while something animated), and not taste.
 - [ ] It reproduces: re-run the probe or re-open the screenshot once. A probe result that looks wrong goes through the fixture self-check.
 - [ ] An axe violation was re-measured by a probe or a screenshot.
@@ -222,8 +178,7 @@ Before reporting, for every finding that passed the gate:
 
 `review-classifier` charters a UI pass when the change set holds rendered-UI code: markup, styles, tokens, ARIA or label attributes, inline SVG icons. `adversarial-verifier` runs it with this skill as its rubric and its probes.
 - **The route:** the orchestrator starts or locates the dev server and passes the URLs in the brief. The verifier only drives `agent-browser` against them, in its own session. That stays within its read-only contract, DOM injection and `network route` mocks included; no file, server or data changes.
-- **Case A (standalone review):** the bar, on the changed surface: the components and states the change touches, over the full width range.
-- **Case B (spec implementation review):** the spec's UI acceptance criteria, **and** the bar on the changed surface, because the implementation can add defects the prototype did not have.
-- **The same method:** the run order, the evidence gate and the falsification pass above. Each finding goes in the verifier's format with its location, engine, measured value against the required one, rule and fix.
+- **What it checks:** in Case A (standalone review), the bar on the changed surface: the components and states the change touches, over the full width range. In Case B (spec implementation review), the spec's UI acceptance criteria **and** the bar on the changed surface, because the implementation can add defects the prototype did not have.
+- **The same method:** the run order, the evidence gate and the falsification pass above, each finding in the verifier's format with its location, engine, measured value against the required one, rule and fix.
 - **Stay in the lane:** no UX and no motion findings. The motion-craft pass keeps motion and does not check target size.
 - **Without a route** (no documented dev command, or it fails): the pass runs on the code only, opens with `DEGRADED`, and `REPORT.md` says why.

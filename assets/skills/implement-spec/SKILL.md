@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: Implement an approved spec folder while keeping `IMPLEMENTATION-NOTES.md`, `PLAN.md`, and spec-linked tech debt in sync. The orchestrator supervises — it delegates each task to a worker on the model tier the task's `complexity` names, reviews the result, and escalates failures. Use when a reviewed spec already has a `PLAN.md` and execution should proceed either sequentially or in parallel waves.
+description: Implement an approved spec folder (SPEC.md + PLAN.md) task by task, keeping IMPLEMENTATION-NOTES.md, PLAN.md and spec-linked tech debt in sync. The orchestrator delegates each task to a worker on the model tier its complexity names, reviews every result and escalates failures. Use for "implement the spec", "execute the plan", "build this spec" once a reviewed PLAN.md exists, sequentially or in parallel waves.
 ---
 
 # Implement Spec
@@ -37,19 +37,6 @@ description: Implement an approved spec folder while keeping `IMPLEMENTATION-NOT
 
 Delegate to agents via the `Agent` tool with `subagent_type: "<agent-name>"`; invoke the `adversarial-review` skill via the Skill tool. If a needed advisor is absent, skip and say so. If your runtime cannot spawn subagents (most non-Claude tools), run the advisor's charter (`.agents/agents/<name>.md`) inline instead of skipping — see `brain/AGENTS.md` → Advisor subagents.
 
-## Parallel responsibilities
-
-When `implement-spec` runs in `parallel` mode, it must follow [references/parallel.md](references/parallel.md) as the full orchestration contract.
-
-That means `implement-spec` itself owns all of the following in parallel mode:
-
-- parsing `PLAN.md`
-- finding the currently unblocked tasks from `depends_on`
-- launching workers in waves
-- reviewing worker outputs
-- validating each wave before advancing
-- ensuring `PLAN.md` and `IMPLEMENTATION-NOTES.md` are updated after each completed wave
-
 ## Quick start
 
 1. Read `brain/brain.config.json` (keys in `brain/AGENTS.md` → Project configuration). If it is absent, use the defaults listed there. Resolve the target spec folder under `brain/specs/<domain>/<spec>/`.
@@ -59,12 +46,11 @@ That means `implement-spec` itself owns all of the following in parallel mode:
    - Read `references/parallel.md` for wave-based worker execution.
 4. Read `references/delegation.md` and resolve `execution.delegation` (default `supervised`). Record the mode and the delegation policy under **Execution mode** in `IMPLEMENTATION-NOTES.md` before coding.
 5. Execute only the chosen mode. Do not mix modes inside one run.
-6. After each completed task or wave, update `PLAN.md`, `IMPLEMENTATION-NOTES.md`, spec-linked tech debt (`<techDebt>/<domain>/<spec>.md`), and the **Reach it** cells of `STATES.md` (when the spec folder has one) for the states the task made reachable, before advancing.
+6. In `parallel` mode you own the whole orchestration loop (plan parsing, waves, review, validation) per [references/parallel.md](references/parallel.md). After each completed task or wave, update `PLAN.md`, `IMPLEMENTATION-NOTES.md`, spec-linked tech debt (`<techDebt>/<domain>/<spec>.md`), and the **Reach it** cells of `STATES.md` (when the spec folder has one) for the states the task made reachable, before advancing.
 7. If backlog sync is in scope, keep epic/story bodies product-facing and use native metadata or comments instead of execution handoff rewrites.
-8. **Gate — `review.mode` ∈ {total}:** before the acceptance audit, run the **`adversarial-review`** skill on the implementation (case B) as the independent quality gate and resolve any BLOCKER it reports (see `## Required Advisor Agents`). — otherwise offer it in one line and continue.
-9. If `SPEC.md` cites a `prototype` surface (path + route), delete that folder and its dev-only route as part of finalization — the winner is now implemented (the prototype skill's Hard Rule 5) — and record the removal in `IMPLEMENTATION-NOTES.md`.
-10. Finish with the shared acceptance audit and spec finalization contract.
-11. Propose the feature improvements the run noticed (lifecycle §13): explain each, and record in `brain/feature-improvement/<domain>/<spec>.md` only the ones the user accepts.
+8. Before the acceptance audit, run the post-implementation gate (`## Required Advisor Agents`).
+9. Finish with the acceptance audit and spec finalization (lifecycle §11–12; this includes deleting a cited `prototype` surface).
+10. Propose the feature improvements the run noticed (lifecycle §13): explain each, and record in `brain/feature-improvement/<domain>/<spec>.md` only the ones the user accepts.
 
 ## Mode selection
 

@@ -6,7 +6,7 @@ Use this reference to close the review run.
 
 Yield after the review is persisted. Stop after:
 
-- `RUBRIC.md` and `REPORT.md` are written — case B: in the spec's review folder (`brain/specs/<domain>/<spec>/` under `review.location: spec-folder`, `<reviews>/<domain>/<spec>/` under `review-tree`); case A: under `<reviews>/<slug>/`
+- `RUBRIC.md` and `REPORT.md` are written in the output folder (case B: the spec's review folder; case A: `<reviews>/<slug>/`)
 - `brain/index.md` (Reviews) and `brain/log.md` are updated
 - the overall verdict is stated in the conversation
 - the **Human Review Checklist** is surfaced prominently when `reviewImpact: critical`
@@ -29,8 +29,6 @@ Then stop and wait.
 
 ## Do not
 
-- Fix, edit, or implement the reviewed code from this skill.
-- Set `ingested: true` on the report — that is `docs-maintenance`'s job.
 - Write domain `flows/`/`concepts/` or `<techDebt>/` pages — those are downstream of ingest.
 - Write a `brain/feature-improvement/` entry the user did not accept.
 - Continue into remediation or re-review without the user's go-ahead.

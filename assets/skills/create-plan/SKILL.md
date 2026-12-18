@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: Creates execution-ready `PLAN.md` artifacts by explicitly wrapping `grill-me`, `swarm-plan`, and `tdd` into one planning run. Use when work must be decomposed before coding, especially for reviewed spec workflows, multi-agent execution, branch-scoped delivery, or any task that needs explicit dependencies, backlog items, review gates, and per-task RED targets.
+description: Creates an execution-ready `PLAN.md` by running `grill-me`, `swarm-plan`, and `tdd` as one planning run, then syncing the backlog. Use to plan or break down an approved spec before coding, or any work needing task dependencies, parallel waves, review gates, and per-task RED targets for `implement-spec`.
 ---
 
 # Create Plan
@@ -15,13 +15,7 @@ description: Creates execution-ready `PLAN.md` artifacts by explicitly wrapping 
 - **Entry conditions:** scope is clear enough to plan; stop if required planning inputs or tools are missing
 - **Stop conditions:** `PLAN.md` and backlog sync are complete; no implementation started
 
-## Required Inner Skills
-
-- MUST use `$grill-me`
-- MUST use `$swarm-plan`
-- MUST use `$tdd`
-
-Create a plan first. Never implement code in this skill.
+Inner skills `$grill-me`, `$swarm-plan` and `$tdd` are mandatory: execute their behavior as visible phases of one run, not just a mention. Never implement code in this skill. Keep it host-agnostic (derive repo ownership and hosting from git state) and stop clearly, naming the missing dependency, if a required tool is unavailable.
 
 ## Quick start
 
@@ -44,10 +38,10 @@ Create a plan first. Never implement code in this skill.
 
 ### Default workflow
 
-1. Derive host, owner, tracker, and scope from repo state instead of assuming them.
-2. Ask only for missing high-impact inputs such as scope, goal, or backlog target.
+1. Derive host, owner, tracker, and scope from repo state.
+2. Ask only for missing high-impact inputs (scope, goal, backlog target).
 3. Every plan-shaping question must use the exact block: `Decision`, `Recommendation`, `Question`, `Why it matters`.
-4. Keep `$grill-me`, `$swarm-plan`, and `$tdd` as visible required inner phases of one planning run. Between `$swarm-plan` and `$tdd`, fold in `FLOW.md` and run the `design-engineer` pass (and any project advisor from `## Project Advisors`) when their triggers fire (Quick start steps 8–10). After backlog sync, run the `adversarial-verifier` plan gate when `review.mode` is `total` or `plan` (step 13).
+4. Between `$swarm-plan` and `$tdd`, fold in `FLOW.md` and run the `design-engineer` pass (and any project advisor from `## Project Advisors`) when their triggers fire (Quick start steps 8–10). After backlog sync, run the `adversarial-verifier` plan gate when `review.mode` is `total` or `plan` (step 13).
 5. Normalize every task with stable ids, `depends_on`, `location`, `description`, `validation`, `status`, `log`, `files edited/created`, owning-story backlog references, `tdd_target`, `review_mode`, and `complexity`.
 6. Keep the saved plan standalone: include situation, issue, solution shape, assumptions, findings, research, dependency graph, testing strategy, risks, validation gates, unresolved questions, and a resolved decision ledger.
 7. Stop after plan creation and backlog sync. Do not implement code or spawn implementation workers.
@@ -60,9 +54,7 @@ Create a plan first. Never implement code in this skill.
 
 Add `agent-browser` to a task's `assigned_skills` whenever its `review_mode` is `browser` or `mixed`.
 
-## Advanced features
-
-See [REFERENCE.md](REFERENCE.md) for the overview and phase map.
+## References
 
 - Grill / ambiguity-reduction phase: see [references/grill-phase.md](references/grill-phase.md)
 - Planner / task-graph phase: see [references/planner-phase.md](references/planner-phase.md)

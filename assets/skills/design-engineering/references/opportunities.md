@@ -38,8 +38,8 @@ Stack and existing motion vocabulary (tokens, durations, spring presets) · pers
 
 Write down which gate rejected each failed candidate.
 
-1. **Frequency.** Hundreds of times a day (shortcuts, command palette, arrow-key navigation) → reject. Dozens of times (hover, list and sidebar navigation) → reject unless instant. Occasional (dialogs, drawers, toasts, confirmations) → may pass. Rare, first-time, or marketing → may pass; the only place delight belongs. Picture the hundredth use, not the demo.
-2. **Purpose.** Feedback, spatial consistency, state indication, softening an abrupt change, explanation, or — only where rarely seen — delight. If you can't complete "it moves so that…", reject.
+1. **Frequency.** Apply the table in `standards.md` §1: hundreds a day → reject; dozens → reject unless instant; occasional → may pass; rare, first-time, or marketing → may pass, and only there may it be delight. Picture the hundredth use, not the demo.
+2. **Purpose.** One of the purposes in `standards.md` §1. If you can't complete "it moves so that…", reject.
 3. **Speed.** It fits the budget in `standards.md` §3; an effect that needs more than ~300ms on a frequently used element fails.
 4. **Function.** Does it support the task or decorate it? Menu items arriving one by one slow down every use; a chart that animates inside a product is noise (on a marketing page it might be a pleasant surprise). **Dense, data-heavy, or critical information stays static by default.**
 

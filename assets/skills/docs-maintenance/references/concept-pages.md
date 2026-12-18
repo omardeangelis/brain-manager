@@ -2,6 +2,17 @@
 
 Use this reference during Step 6 of `docs-maintenance`.
 
+## Extraction
+
+Used by Step 5. Look for concepts in:
+- fields listed in acceptance criteria
+- explicit data model or entity sections
+- nouns recurring across criteria with their own attributes or rules
+- enum sets representing a bounded domain state
+- entities referenced via `[[brainlinks]]` to other specs or domain pages
+
+Group related fields under one owning entity (all patient registry fields → one "Patient"; all acquisition-channel variants → one "Acquisition Channel").
+
 ## Input expansion
 
 For each extracted concept:

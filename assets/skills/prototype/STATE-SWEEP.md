@@ -96,7 +96,7 @@ Then **generate the report**:
 node <skillsDir>/prototype/scripts/state-report.mjs <winner-dir> --base <origin> [--lang en|it]
 ```
 
-`<winner-dir>` holds `STATES.md` and `states/`; `--base` is the origin the winner runs on (`http://localhost:5173`), so the report's links open the prototype and each live state from wherever the report is opened; `--lang` sets the language of the report's own labels (default `en`). It writes `STATES.html` next to `STATES.md` and prints its path. The report opens with a link to the prototype in its default state and a legend of its labels: **Prototype** (a `present` row: reachable by interacting with the prototype), **Alternative state** (a `built` row: not reachable by using the prototype, it appears only when certain conditions occur), **Real system only**, `approved`, Decision taken and Needs you. Each label also explains itself on hover and keyboard focus. Then it shows the states one under the other, grouped by action or region: each with its description, its screenshots at full width (desktop and phone at the same height), its live link, the decision taken on it and its Needs you call, with the trigger and source folded under "Where it comes from". Open the report yourself and check that every image loads before you show it.
+`<winner-dir>` holds `STATES.md` and `states/`; `--base` is the origin the winner runs on (`http://localhost:5173`), so the report's links open the prototype and each live state from wherever the report is opened; `--lang` sets the language of the report's own labels (default `en`). It writes `STATES.html` next to `STATES.md` and prints its path: a link to the prototype in its default state, a legend of its labels, then every state grouped by action or region, with its description, screenshots, live link, decision and Needs you call. Open the report yourself and check that every image loads before you show it.
 
 Regenerate it after every change to `STATES.md` or `states/`: at the gate, and at the approval gate after the reviews.
 
@@ -122,7 +122,7 @@ Then **stop and wait**, with your tool's structured question mechanism when it h
 
 If the user stops before answering, leave `approved: no`: `create-spec` shows the gate before it writes anything.
 
-The reviews can still change the winner. Those changes go through the iterate loop and the approval gate as before, and the approval gate retakes the screenshots of every state a change touches and updates its row. The state gate does not open again.
+The reviews can still change the winner. Those changes go through the iterate loop and the approval gate, which retakes the screenshots of every state a change touches and updates its row ([references/approval-gate.md](references/approval-gate.md)). The state gate does not open again.
 
 ## `STATES.md` template
 

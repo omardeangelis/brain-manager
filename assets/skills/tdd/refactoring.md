@@ -1,10 +1,11 @@
 # Refactor Candidates
 
-After TDD cycle, look for:
+After the TDD cycle, look for:
 
-- **Duplication** → Extract function/class
-- **Long methods** → Break into private helpers (keep tests on public interface)
-- **Shallow modules** → Combine or deepen
-- **Feature envy** → Move logic to where data lives
-- **Primitive obsession** → Introduce value objects
+- **Duplication** → extract function/class
+- **Long methods** → break into private helpers (keep tests on the public interface)
+- **Shallow modules** → combine or deepen
+- **Feature envy** → move logic to where the data lives
+- **Primitive obsession** → introduce value objects
 - **Existing code** the new code reveals as problematic
+- Apply SOLID principles where natural

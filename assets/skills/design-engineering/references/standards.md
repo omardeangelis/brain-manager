@@ -140,7 +140,7 @@ Springs have no fixed duration; they settle according to physics, which is why t
   }
   ```
 
-  Fallback where unsupported: a mounted flag (attribute set after first paint) driving the target state. Primitive libraries expose enter/exit hooks as attributes (`data-state="open|closed"`, `data-starting-style` / `data-ending-style`) and keep the element mounted while the exit plays.
+  The fallback where it's unsupported, and the exit hooks primitive libraries expose: `implementation.md` → Entering without JS.
 
 ---
 
