@@ -2,6 +2,17 @@
 
 Use this reference during Step 4 of `docs-maintenance`.
 
+## Extraction
+
+Used by Step 3. When `FLOW.md` is present it is the primary flow source; its sections map directly:
+- **Current format:** `Goal` → terminal outcome, `Persona situations` → actors, `Entry points` → triggers, `Happy path` → main step sequence, `States` → branch and recovery steps (only cells that cite a criterion), `Accessibility` → annotations on steps, `Persona dependencies` → links to the other flows they touch.
+- **Older format:** `Goal`, `Personas`, `Happy path`, `Error paths` → branch and recovery steps, `Edge cases` → annotated edge handling.
+
+Carry states and recovery branches into the page, not only the happy path. Search the spec only for flows `FLOW.md` missed, or when none exists:
+- multi-step acceptance criteria and "When X, then Y" chains across criteria
+- user journeys or process descriptions in Context
+- sections titled Flow, Process, Journey, or similar
+
 ## Output contract
 
 For each extracted flow:
@@ -13,7 +24,7 @@ For each extracted flow:
    - `proposed` when only `SPEC.md` is present
    - `implemented` when `IMPLEMENTATION-NOTES.md` is present
 3. Reconcile sources:
-   - when the spec folder has a `FLOW.md`, use it as the flow skeleton (SKILL.md Step 3 maps its sections, for both the current map format and the older one). It is the flow map `create-spec` wrote from the `ux-advisor` review of the prototype, and its rows cite `SPEC.md` acceptance criteria; otherwise derive the skeleton from `SPEC.md` acceptance criteria
+   - when the spec folder has a `FLOW.md`, use it as the flow skeleton (Extraction above); its rows cite `SPEC.md` acceptance criteria. Otherwise derive the skeleton from `SPEC.md` acceptance criteria
    - override or annotate steps where `IMPLEMENTATION-NOTES.md` records a deviation, surprise, or judgment call
    - mark blocked or unmet steps: `⚠ blocked — <reason>`
 4. Write or merge the flow page:

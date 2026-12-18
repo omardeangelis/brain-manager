@@ -1,155 +1,91 @@
 ---
 name: docs-maintenance
-description: Ingest a spec folder into the brain domain layer by extracting and writing flow pages first, then concept pages, then syncing ingest metadata. Use when a spec is ready to be captured as domain knowledge after review or implementation.
+description: Ingest a reviewed or implemented spec folder into the brain domain layer (flow pages, then concept pages, then ingest metadata), ingest adversarial-review REPORT.md files into the tech-debt store, and record tech debt from code changes made outside implement-spec. Use for "ingest this spec", "ingest the review report", "record the tech debt from this change", or after implement-spec / adversarial-review finishes.
 ---
 
 # Docs Maintenance
 
 ## Contract
 
-- **Role:** higher-order ingest and repo-docs orchestrator
-- **Entrypoint type:** public entrypoint
-- **Upstream:** reviewed or implemented spec folder, or code changes that may require `brain/` updates
+- **Role:** higher-order ingest and repo-docs orchestrator (public entrypoint)
+- **Upstream:** reviewed or implemented spec folder, or a concrete code change that may require `brain/` updates
 - **Delegates to:** internal flow-writing phase, then internal concept-writing phase
-- **Downstream:** synced brain indexes, ingest metadata, brain log, any required updates to the tech-debt store (`<techDebt>/`), and the status of the feature-improvement entries an ingested spec took up (`brain/feature-improvement/`)
-- **Entry conditions:** resolved spec folder for ingest work, or a concrete docs-affecting code change
+- **Downstream:** synced brain indexes, ingest metadata, brain log, updates to the tech-debt store (`<techDebt>/`), and the status of the feature-improvement entries an ingested spec took up (`brain/feature-improvement/`)
 - **Stop conditions:** ingest bookkeeping complete, required docs updates complete, failures reported honestly
 
 ## Overview
 
-**Primary purpose:** synthesize `brain/specs/<domain>/<spec>/SPEC.md` (and optionally `FLOW.md` and `IMPLEMENTATION-NOTES.md`) into the brain domain knowledge layer. Write flow pages first, then concept pages, then sync ingest bookkeeping.
+**Primary:** synthesize `brain/specs/<domain>/<spec>/SPEC.md` (plus optional `FLOW.md`, `STATES.md`, `IMPLEMENTATION-NOTES.md`) into the brain domain layer: flow pages first, then concept pages, then ingest bookkeeping.
 
-**Secondary purpose:** ingest the review reports produced by `adversarial-review` (`REPORT.md`). Reviews are not synthesized into flow/concept pages: their durable findings are folded into the tech-debt store, the review is backlinked, and it is marked ingested. See `## Secondary: Review Ingest` and [references/review-ingest.md](references/review-ingest.md).
+**Secondary:** ingest `adversarial-review` reports (`REPORT.md`). Reviews are not synthesized into flow/concept pages: durable findings fold into the tech-debt store, the review is backlinked, marked ingested and logged. See `## Secondary: Review Ingest`.
 
-Read `brain/AGENTS.md` before touching any brain content. Read `brain/brain.config.json` (keys in `brain/AGENTS.md` → Project configuration). If it is absent, use the defaults listed there: `<techDebt>`, `<reviews>` and `review.location` below come from it.
+**Tertiary:** record tech debt from a code change made outside an `implement-spec` run (hotfix, refactor, chore) that leaves code and `brain/` disagreeing. Code is not a spec: nothing is written to flow/concept pages, only to the tech-debt store. See `## Tertiary: Code-Change Tech Debt`.
+
+Read `brain/AGENTS.md` before touching any brain content, and `brain/brain.config.json` (keys in `brain/AGENTS.md` → Project configuration; absent → the defaults there). `<techDebt>`, `<reviews>` and `review.location` below come from it.
 
 ---
 
 ## Primary: brain Ingest Orchestration
 
-### Pipeline
-
-```
-docs-maintenance (orchestrator)
-  └─ 1. flow-writing phase    — writes flows/, updates domain index
-  └─ 2. concept-writing phase — reads flows/ for cross-linking, writes concepts/, updates domain index
-```
-
-**Why this order is required:** concept writing reads existing flow pages to cross-link concepts. Flow pages must exist before concept pages are written.
+Order matters: concept writing reads the existing flow pages to cross-link, so flow pages must exist first.
 
 ### Inputs
 
-Accept any of:
-- A spec folder path: `brain/specs/<domain>/<spec>/`
-- A domain name + spec name
-- An explicit `SPEC.md` path
-- A review folder or `REPORT.md` path (`<reviews>/<slug>/`, `<reviews>/<domain>/<spec>/`, or a `REPORT.md` in a spec folder with no spec ingest requested) → route to `## Secondary: Review Ingest`
+Accept a spec folder path (`brain/specs/<domain>/<spec>/`), a domain name + spec name, or an explicit `SPEC.md` path. Resolve to a full spec folder path; if still ambiguous, ask only for the missing folder.
 
-Resolve all inputs to a full spec folder path before continuing. If the target is still ambiguous, ask only for the missing folder. If the target is a review, run the review-ingest path instead of the spec pipeline.
+A review folder or `REPORT.md` path (`<reviews>/<slug>/`, `<reviews>/<domain>/<spec>/`, or a `REPORT.md` in a spec folder with no spec ingest requested) routes to `## Secondary: Review Ingest` instead.
 
 ### Step 1: Guard
 
-Check `SPEC.md` frontmatter for `ingested: true`. If set, exit with a clear no-op message.
-
-Verify the spec has `domain:` in frontmatter. Error if absent.
+If `SPEC.md` frontmatter has `ingested: true`, exit with a clear no-op message. Error if it has no `domain:`.
 
 ### Step 2: Read the source
 
-Read in order:
-1. `SPEC.md` — mandatory. If missing, stop and report.
-2. `FLOW.md` — optional. The flow map `create-spec` wrote from the `ux-advisor` review of an approved prototype. When present, it is the primary, pre-structured source for flow extraction (Step 3); prefer it over re-deriving flows from acceptance criteria, and reconcile it with `IMPLEMENTATION-NOTES.md` deviations where they conflict. Its requirements cite `SPEC.md` acceptance criteria; the spec stays the source of truth.
-3. `STATES.md` — optional. The state matrix `create-spec` wrote from a state sweep the user approved on the prototype. When present, use it with `FLOW.md` → States as the list of branch and recovery states for the flow page: each row cites its criterion. Leave its **Reach it** cells out of the flow page: they are test plumbing, not user-observable flow.
-4. `IMPLEMENTATION-NOTES.md` — optional. If present, flows and concepts become `status: implemented`. If absent, status is `proposed`.
-   - Check its frontmatter. If it lacks frontmatter (no YAML block), add it now before continuing:
-     ```yaml
-     ---
-     domain: <domain from SPEC.md>
-     type: implementation-notes
-     spec: <spec id from SPEC.md>
-     links:
-       - "[[specs/<domain>/<spec>/SPEC]]"
-     ingested: false
-     last_ingested: null
-     created: <today>
-     updated: <today>
-     ---
-     ```
+In order:
+1. `SPEC.md` — mandatory; if missing, stop and report.
+2. `FLOW.md` — optional flow map `create-spec` wrote from the `ux-advisor` review of an approved prototype. When present it is the primary, pre-structured source for flow extraction; reconcile it with `IMPLEMENTATION-NOTES.md` deviations where they conflict. The spec stays the source of truth.
+3. `STATES.md` — optional state matrix `create-spec` wrote from an approved state sweep. Use it with `FLOW.md` → States as the branch and recovery states for the flow page (each row cites its criterion). Leave its **Reach it** cells out: they are test plumbing, not user-observable flow.
+4. `IMPLEMENTATION-NOTES.md` — optional. If present, flows and concepts become `status: implemented`; otherwise `proposed`. If it has no YAML frontmatter, add it now:
+   ```yaml
+   ---
+   domain: <domain from SPEC.md>
+   type: implementation-notes
+   spec: <spec id from SPEC.md>
+   links:
+     - "[[specs/<domain>/<spec>/SPEC]]"
+   ingested: false
+   last_ingested: null
+   created: <today>
+   updated: <today>
+   ---
+   ```
+5. `REPORT.md` — optional, in the spec's review folder (`brain/specs/<domain>/<spec>/` under `review.location: spec-folder`, `<reviews>/<domain>/<spec>/` under `review-tree`). When present with `ingested: false` it is a supplementary source: its durable findings go to the tech-debt store and its backlink is added to the pages written below (Step 7). Never turn review findings into flow or concept pages.
 
-5. `REPORT.md` — optional. The spec's review in its review folder: `brain/specs/<domain>/<spec>/REPORT.md` under `review.location: spec-folder`, `<reviews>/<domain>/<spec>/REPORT.md` under `review-tree`. When present with `ingested: false`, it is a supplementary source like `IMPLEMENTATION-NOTES.md`: its confirmed durable findings go to the tech-debt store and its backlink is added to the pages written below. Do **not** turn review findings into flow or concept pages. Process it per `## Secondary: Review Ingest` (Steps 7–8 mark and log it).
-
-Verify `brain/domains/<domain>/` exists with a `<domain>.md` index file. If the domain is missing, scaffold it first: create `brain/domains/<domain>/` with a `<domain>.md` domain map and a `<domain>-contract.md` (sections **Owns**, **Does Not Own**, **Invariants**), plus empty `concepts/`, `flows/`, and `decisions/` subfolders. Then continue.
+Verify `brain/domains/<domain>/` exists with a `<domain>.md` index. If missing, scaffold it first: `<domain>.md` domain map, `<domain>-contract.md` (sections **Owns**, **Does Not Own**, **Invariants**), and empty `concepts/`, `flows/`, `decisions/` subfolders.
 
 ### Step 3: Extract flows
 
-A flow exists when the spec describes a **sequence of user or system actions with a defined start, steps, and end outcome**.
-
-**If `FLOW.md` is present, it is the primary flow source.** Its sections map directly:
-- **Current format:** `Goal` → the terminal outcome, `Persona situations` → the actors, `Entry points` → the triggers, `Happy path` → the main step sequence, `States` → branch and recovery steps (only the cells that cite a criterion), `Accessibility` → annotations on the steps, `Persona dependencies` → links to the other flows they touch.
-- **Older format:** `Goal`, `Personas`, `Happy path`, then `Error paths` → branch and recovery steps and `Edge cases` → annotated edge handling.
-
-Carry the states and recovery branches into the flow page, not only the happy path. Use the search heuristics below only to catch flows `FLOW.md` did not cover, or when no `FLOW.md` exists.
-
-Look for flows in:
-- Multi-step acceptance criteria (e.g. "On save, the system runs duplicate detection → blocks if exact match → redirects operator on success")
-- Explicit user journeys or process descriptions in the Context section
-- "When X, then Y" conditional chains across multiple acceptance criteria
-- Any section titled Flow, Process, Journey, or similar
-
-For each flow found:
-- Assign a descriptive `flow_name` (e.g., "Create Patient", "Document Upload", "Duplicate Check")
-- Extract `flow_content`: triggering event, actors involved, ordered steps with decision points, terminal outcome
-- When `IMPLEMENTATION-NOTES.md` is present: note deviations, surprises, or blocked steps inline
-
-If no multi-step sequence is discernible (e.g., a purely data-model spec), record the absence and skip flow delegation.
+A flow is a **sequence of user or system actions with a defined start, steps, and end outcome**. Extract it per [references/flow-pages.md](references/flow-pages.md) → Extraction (how `FLOW.md` sections map, where to look otherwise). Per flow, record a descriptive `flow_name`, the trigger, actors, ordered steps with decision points, the terminal outcome, and (with notes present) deviations, surprises or blocked steps. If no multi-step sequence is discernible (e.g. a pure data-model spec), record the absence and skip flow writing.
 
 ### Step 4: Write flow pages
 
-Read [references/flow-pages.md](references/flow-pages.md) and apply that contract to every extracted flow.
-
-Wait for all flow pages to complete before proceeding.
-
-If any flow write fails, stop immediately. Do not proceed to concept writing. Report the failure so the run can be resumed cleanly.
+Apply the contract in [references/flow-pages.md](references/flow-pages.md) to every extracted flow. Wait for all to complete. If any flow write fails, stop immediately: do not start concept writing, and report the failure so the run resumes cleanly.
 
 ### Step 5: Extract concepts
 
-A concept exists when the spec **names a domain entity or term with defined attributes, invariants, or bounded scope**.
-
-Look for concepts in:
-- Fields listed in acceptance criteria (e.g., `first_name`, `email`, `acquisition_channel`, `nin`)
-- Explicit data model or entity sections
-- Nouns that recur across multiple acceptance criteria with their own distinct attributes or rules
-- Enum sets representing a bounded domain state (e.g., `acquisition_channel` values)
-- Entities referenced via `[[brainlinks]]` to other specs or domain pages
-
-**Grouping rule:** collect related fields under one owning entity rather than creating a concept per field. All patient registry fields → one "Patient" concept. All acquisition channel variants → one "Acquisition Channel" concept.
-
-If no distinct domain entity is identifiable, record the absence and skip concept delegation.
+A concept is a **domain entity or term with defined attributes, invariants, or bounded scope**. Extract per [references/concept-pages.md](references/concept-pages.md) → Extraction. Group related fields under one owning entity, never one concept per field. If no distinct entity is identifiable, record the absence and skip concept writing.
 
 ### Step 6: Write concept pages
 
-Read [references/concept-pages.md](references/concept-pages.md) and apply that contract to every extracted concept.
-
-Wait for all concept pages to complete.
+Apply the contract in [references/concept-pages.md](references/concept-pages.md) to every extracted concept. Wait for all to complete.
 
 ### Step 7: Mark sources as ingested
 
-Update `SPEC.md` frontmatter:
-```yaml
-ingested: true
-last_ingested: YYYY-MM-DD
-```
+Set `ingested: true` and `last_ingested: YYYY-MM-DD` in the frontmatter of `SPEC.md` and, if present, `IMPLEMENTATION-NOTES.md`. For the notes, also populate `links` with every flow and concept page written in Steps 4 and 6 (alongside the SPEC link from Step 2). This is the only moment the notes' links are updated.
 
-If `IMPLEMENTATION-NOTES.md` is present, update its frontmatter:
-```yaml
-ingested: true
-last_ingested: YYYY-MM-DD
-```
+If Step 2 found a `REPORT.md` with `ingested: false`, process it now per [references/review-ingest.md](references/review-ingest.md): fold durable findings into `<techDebt>/<domain>/<spec>.md`, backlink `[[<folder>/REPORT]]` into the flow/concept pages it bears on and the notes' `links`, then set the report's `ingested: true` / `last_ingested`. Never set `ingested: true` on a report any other way.
 
-Also populate its `links` array with every flow and concept page written in Steps 4 and 6 (in addition to the SPEC link that was set in Step 2). This is the only moment where IMPLEMENTATION-NOTES links are updated — do not leave them pointing only at the SPEC.
-
-If a sibling `REPORT.md` was found in Step 2 with `ingested: false`, process it now per [references/review-ingest.md](references/review-ingest.md): fold its durable findings into `<techDebt>/<domain>/<spec>.md`, backlink `[[<folder>/REPORT]]` into the flow/concept pages it bears on (and into the IMPLEMENTATION-NOTES `links`), then set its frontmatter `ingested: true` / `last_ingested: YYYY-MM-DD`. Never set `ingested: true` on a review report any other way.
-
-**Feature improvements.** When `IMPLEMENTATION-NOTES.md` is present, set each `brain/feature-improvement/` entry whose **Spec** line links this spec from `planned` to `done`, and bump the page's `updated`. Never add an entry here: an improvement candidate in `IMPLEMENTATION-NOTES.md` → Out of Scope Observations that has no outcome yet is proposed to the user (`brain/AGENTS.md` → Relationship to the feature-improvement store) and recorded only when they accept it.
+**Feature improvements.** When `IMPLEMENTATION-NOTES.md` is present, set each `brain/feature-improvement/` entry whose **Spec** line links this spec from `planned` to `done` and bump its `updated`. Never add an entry here: an improvement candidate in the notes' Out of Scope Observations with no outcome yet is proposed to the user (`brain/AGENTS.md` → Relationship to the feature-improvement store) and recorded only when they accept it.
 
 ### Step 8: Log entry
 
@@ -164,44 +100,38 @@ Append to `brain/log.md` (cap at 50 entries; drop oldest when over):
 
 ### Step 9: Update brain index
 
-If new pages were created, update the Concepts and Flows counts in the relevant Domains table row in `brain/index.md`.
+If new pages were created, update the Concepts and Flows counts in the domain's row of the Domains table in `brain/index.md`.
 
 ### Resumability
 
-Output pages are the checkpoints. On re-invocation of the same source:
-
-- Flow pages with `ingested: true` → skip Step 4 for those flows
-- Any expected flow page missing → re-run Step 4 for it before Step 6
-- Concept pages with `ingested: true` → skip Step 6 for those concepts
+Output pages are the checkpoints. On re-invocation: skip flows/concepts whose page has `ingested: true`; re-run Step 4 for any expected flow page that is missing before Step 6.
 
 ---
 
 ## Secondary: Review Ingest
 
-Adversarial review reports (`REPORT.md`), produced by the `adversarial-review` skill, are ingested differently from specs: their findings are **not** synthesized into domain flow/concept pages. A review is a point-in-time quality judgment, not durable domain knowledge — so ingest folds its lasting findings into the tech-debt store, backlinks it, marks it ingested, and logs it.
+A review is a point-in-time quality judgment, not durable domain knowledge, so its findings are **not** synthesized into flow/concept pages. Two triggers:
 
-Two triggers:
+- **Alongside a spec (case B):** Step 2 finds the spec's `REPORT.md`; it is processed in the same run (Step 7).
+- **Standalone (case A):** invoked on `<reviews>/<slug>/REPORT.md`; run only this path, there is no spec.
 
-- **Alongside a spec (case B).** When ingesting `brain/specs/<domain>/<spec>/`, Step 2 finds the spec's `REPORT.md` in its review folder (per `review.location`). It is processed in the same run (Step 7).
-- **Standalone (case A).** When invoked directly on `<reviews>/<slug>/REPORT.md`, run only the review-ingest path — there is no spec to synthesize.
+Follow [references/review-ingest.md](references/review-ingest.md) (guard on `ingested: true`, fold durable findings into the tech-debt store by appending, backlink in case B, mark ingested, log a `review-ingest` entry).
 
-Full contract: [references/review-ingest.md](references/review-ingest.md). In short:
+---
 
-1. **Guard** — if the report's frontmatter has `ingested: true`, exit with a no-op message.
-2. **Read** the report. Identify findings marked durable (`Durable? = yes` — confirmed BLOCKER/MAJOR not fixed before ship).
-3. **Fold durable findings** into `<techDebt>/<domain>/<spec>.md` (case B) or `<techDebt>/<domain>/<slug>.md` (case A; use the report's `domain`, or `_unscoped`). Create the file if absent; append, never overwrite.
-4. **Backlink** — case B: add `[[<folder>/REPORT]]` to the flow/concept pages the findings bear on and to the IMPLEMENTATION-NOTES `links`. Case A: no domain pages exist to backlink; the tech-debt entry is the anchor.
-5. **Mark ingested** — set the report's `ingested: true` / `last_ingested: YYYY-MM-DD`. Never by hand outside this path.
-6. **Log** — append a `review-ingest` entry to `brain/log.md`.
+## Tertiary: Code-Change Tech Debt
+
+Invoked on a commit, a commit range, a branch/PR, or the working-tree diff. `implement-spec` writes tech debt during its own run; this path covers every other code change.
+
+Follow [references/code-change-ingest.md](references/code-change-ingest.md) (guard on an existing `From code change <ref>` section and on a still-running `implement-spec`, map the changed files to specs, keep only durable drift, workarounds, deferred cleanup and resolved entries, append a dated section to `<techDebt>/<domain>/<spec>.md`, log a `code-change` entry).
 
 ---
 
 ## Never Do
 
-- Ingest a spec with `ingested: true` — exit early instead
-- Ingest an `IMPLEMENTATION-NOTES.md` with `ingested: true` — treat it as already reflected in domain pages
-- Ingest a `REPORT.md` with `ingested: true` — treat its findings as already folded into the tech-debt store
-- Synthesize review findings into flow or concept pages — reviews fold into the tech-debt store and backlinks only
+- Ingest a spec, `IMPLEMENTATION-NOTES.md` or `REPORT.md` with `ingested: true` — exit early / treat as already reflected
+- Synthesize review findings into flow or concept pages — they fold into the tech-debt store and backlinks only
+- Write flow, concept or spec pages from a code change — record the drift in the tech-debt store instead
 - Write a `brain/feature-improvement/` entry the user has not accepted — propose it instead
 - Proceed to concept writing when a flow write has failed
 - Document speculative or future-state features as current truth

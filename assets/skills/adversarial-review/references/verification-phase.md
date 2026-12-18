@@ -19,7 +19,7 @@ Each verifier has a clean context. Brief it self-contained with **only**:
 - **The rubric (its charter).** The single concern from `passes[].charter`, stated as the criteria to judge against. This is the verifier's RUBRIC USED.
 - **The artifact slice.** The portion of the diff/files relevant to that charter (and the files it must read to judge them). Give it enough surrounding context to judge correctly, but keep it scoped to its concern.
 - **Case B only — the acceptance contract.** The relevant `SPEC.md` acceptance criteria the slice must satisfy; an unmet criterion is a finding, at least MAJOR. Add the `FLOW.md` rows that cite those criteria only to locate them in the flow (which state, which entry point). A `FLOW.md` row with no criterion behind it is not part of the contract and never a finding by itself.
-- **Motion-craft pass only — the review bar.** When the rubric chartered a pass on animation/motion code (its charter begins `Motion-craft pass:`), give that verifier the `design-engineer` agent's review bar as its rubric: `.agents/skills/design-engineering/references/review.md` (with `standards.md` for exact values; findings table + six-tier verdict + Block/Approve), falling back to the baseline motion standards in `.agents/agents/design-engineer.md` only when the skill is missing. Project tokens and documented motion decisions in `brain/chore/` win over both. The pass keeps motion and drops target size: static UI, target size included, is the UI pass's.
+- **Motion-craft pass only — the review bar.** When the rubric chartered a pass on animation/motion code (its charter begins `Motion-craft pass:`), give that verifier the `design-engineer` agent's review bar as its rubric: `<skillsDir>/design-engineering/references/review.md` (`.agents/skills` by default; with `standards.md` for exact values; findings table + six-tier verdict + Block/Approve), falling back to the baseline motion standards in `.agents/agents/design-engineer.md` only when the skill is missing. Project tokens and documented motion decisions in `brain/chore/` win over both. The pass keeps motion and drops target size: static UI, target size included, is the UI pass's.
 - **UI pass only — the `ui-review` bar, on the served route.** When the rubric chartered a UI pass (its charter begins `UI pass:`), give that verifier the `ui-review` skill as its rubric and its probes: `<skillsDir>/ui-review/SKILL.md` and its class pages under `references/` (`<skillsDir>` is the `skillsDir` in `brain/.brain-manifest.json`, `.agents/skills` by default), plus `brain/chore/ui-review.md` when it exists, whose Project bar wins over the skill's defaults.
   - **What it checks.** Case A: the skill's bar on the changed surface (the components and states the change touches, over the full width range). Case B: the spec's UI acceptance criteria **and** the bar on the changed surface, because the implementation adds defects the prototype did not have. When the spec folder has a `STATES.md` (the state matrix of a state sweep the user approved), add its rows for the changed surface to the brief: the verifier opens each state the way its **Reach it** cell says, at the widths the row names. A state whose cell still points at the prototype, or that will not open, is a finding against the criterion the row cites.
   - **The route.** The URLs the orchestrator served for each changed surface (`SKILL.md` → UI pass: serve the route), and a session name of the pass's own (`review-ui-<slug>`), never the default one.
@@ -36,7 +36,7 @@ Each verifier has a clean context. Brief it self-contained with **only**:
 
   Name only the non-negotiables that are actually in scope for this pass — enough for the verifier to judge against the project's real standards, not a generic checklist.
 
-Do **not** pass: who wrote the change, how much effort it took, prior approvals, or any nudge to pass. If such a cue is unavoidable in the source material, instruct the verifier to disregard it (it will note this as HINTS DISREGARDED).
+Do **not** pass: who wrote the change, how much effort it took, prior approvals, any "this should pass" framing, or your own opinion of the change's quality. If such a cue is unavoidable in the source material, instruct the verifier to disregard it (it will note this as HINTS DISREGARDED). Never let one verifier see another verifier's charter, slice, or verdict.
 
 ## Expected verifier output
 
@@ -61,13 +61,6 @@ Gather every verifier's block verbatim, tagged by its pass `id` and charter. Do 
 
 ## Orchestration rules
 
-- The verifier owns one concern and its judgment. This skill owns fan-out, model selection, and synthesis.
-- Never collapse two rubric passes into one verifier to save calls — isolation is the point.
+- The verifier owns one concern and its judgment. This skill owns fan-out, model selection, and synthesis. Never collapse two rubric passes into one verifier to save calls — isolation is the point.
 - If a verifier asks for evidence it was not given (e.g., a file outside its slice it needs to judge), supply it and let it re-judge rather than guessing on its behalf.
 - Re-run a pass (not the whole review) when its output is malformed or the agent failed.
-
-## Clean-context do-nots
-
-- Never pass authorship, prior approvals, effort spent, or any "this should pass" framing into a verifier brief.
-- Never let one verifier see another verifier's charter, slice, or verdict.
-- Never inject your own opinion of the change's quality — the verifier's detachment is the whole signal.

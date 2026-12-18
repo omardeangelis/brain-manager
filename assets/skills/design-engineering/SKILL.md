@@ -1,17 +1,17 @@
 ---
 name: design-engineering
-description: Motion and interaction-craft standards for UI work — whether something should animate at all, exact easing curves, durations, springs, origins, gestures, scroll effects, reduced motion, and animation performance — plus the review, audit, opportunities, diagnosis, and motion-brief procedures the `design-engineer` agent and the `prototype` skill run on. Code examples are React; other stacks (Vue, Svelte, Angular, Solid, native) translate through a researched stack profile. Use when writing, reviewing, or fixing animation or transition code; building drag, swipe, or sheet gestures or scroll reveals; choosing between CSS, WAAPI, and an animation library; handling prefers-reduced-motion; or when motion feels janky, sluggish, or off. Triggers on — animation, transition, easing, cubic-bezier, duration, spring, keyframes, @starting-style, transform-origin, press effect, drawer, popover, toast, gesture, drag, swipe, scroll reveal, parallax, motion/react, AnimatePresence, layoutId, prefers-reduced-motion, jank.
+description: Motion and interaction-craft standards with exact values — whether to animate, easing curves, durations, springs, origins, gestures, scroll effects, reduced motion, performance — plus the motion review, audit, opportunities, diagnosis and motion-brief procedures. Use when writing, reviewing or fixing animation or transition code; building drag, swipe or sheet gestures or scroll reveals; picking CSS, WAAPI or a motion library; or when motion feels janky, sluggish or off. Static UI belongs to `ui-review`.
 ---
 
 # Design Engineering
 
-The motion-craft bar for this project: when to animate, exactly how, and how to judge, audit, and diagnose what was built. This file is the decision layer and the router; the exact values and procedures live in `references/` — load the one the task needs rather than approximating from memory.
+The motion-craft bar for this project: when to animate, exactly how, and how to judge, audit, and diagnose what was built. This file is the decision layer and the router; exact values and procedures live in `references/` — load the one the task needs instead of approximating from memory.
 
 ## Contract
 
 - **Role:** motion and interaction-craft knowledge base — decision rules, exact values, and the procedures that apply them
 - **Ownership:** UX → `ux-advisor` · static UI of the rendered page → `ui-reviewer` (bar and probes: the `ui-review` skill) · motion and interaction craft → `design-engineer` (`design-engineering`). Target size and hit area are static UI, so no reference here sets a size: the `ui-review` bar does
-- **Entrypoint type:** model-invocable reference — loads whenever motion work is in play; no workflow of its own beyond the routing below
+- **Entrypoint type:** model-invocable reference — loads whenever motion work is in play; no workflow beyond the routing below
 - **Upstream:** any task that writes, reviews, plans, or explores motion — an `implement-spec` task carrying motion targets, `create-plan`'s motion budget, a `prototype` run, a direct request
 - **Consumers:** the **`design-engineer`** agent routes every mode to these references; **`prototype`** holds each variant to `standards.md`, sets the feel with `motion-brief.md`, and runs the feel-checks; the motion-craft verifier pass in **`adversarial-review`** uses `review.md` as its rubric
 - **Delegates to:** nothing. For advisory work — a motion budget, an audit, a craft opinion on a diff — prefer briefing the `design-engineer` agent, which reads this skill in a clean context
@@ -26,19 +26,21 @@ Project specifics win where they exist; this skill fills everything they leave o
 3. Documented project motion decisions — personality, deliberate deviations, chosen values — in `brain/chore/` (a `brain/chore/motion.md` note is the natural home) or in code comments, and the stack profile `brain/chore/motion-stack.md` for how each API is spelled in this stack.
 4. This skill's references.
 
-In a brain project this skill — with the `design-engineer` agent linked to it — is managed by `brain upgrade`: editing it in place turns every upgrade into a conflict. Record project deviations in tokens or `brain/chore/` instead, and they will win by rule 3.
+In a brain project, `brain upgrade` manages this skill and the `design-engineer` agent linked to it: editing it in place turns every upgrade into a conflict. Record project deviations in tokens or `brain/chore/` instead, and they win by rule 3.
 
 ## Stack
 
-The references write framework-specific code for React with Motion for React; the gate, the values, CSS, WAAPI, and every procedure are framework-neutral. Before giving or writing framework-specific code, read the project's stack profile, `brain/chore/motion-stack.md`, and route every React API through its Translation table — the curve, duration, and spring feel never change with the stack, only the API that carries them.
+The references write framework-specific code for React with Motion for React; the gate, the values, CSS, WAAPI, and every procedure are framework-neutral. Before giving or writing framework-specific code, read the stack profile `brain/chore/motion-stack.md` and route every React API through its Translation table — the curve, duration, and spring feel never change with the stack, only the API that carries them.
 
-- **No profile, or it no longer matches the project's manifests** → run `references/stack-adaptation.md` first: detect the stack (asking the user when detection is empty or ambiguous) and, for anything other than React on the web, research the stack's equivalents from primary sources.
-- **Running as a subagent that can't ask or research** → don't adapt; say the profile is missing and keep the advice framework-neutral (CSS, WAAPI, vanilla `motion`).
+- **No profile, or it no longer matches the project's manifests** (framework, app, or motion library changed) → run `references/stack-adaptation.md` first.
+- **Running as a subagent that can't ask or research** → don't adapt; report "stack profile missing" and keep the advice framework-neutral (CSS, WAAPI, vanilla `motion`).
+- **An `unverified` row** → use it and say so; where a mistake would matter, prefer the framework-neutral route.
+- **A `none → fallback` row** → use the fallback. Never invent an API the stack doesn't have.
 
 ## The rules that always apply
 
 1. **Gate first.** Frequency and purpose decide whether anything animates. Keyboard-initiated and 100+/day actions never animate; cursor-following highlights are instant; "no animation" is a valid answer.
-2. **Easing by family, as a real curve.** Things arriving or leaving decelerate (ease-out family); things repositioning on screen accelerate then decelerate (ease-in-out); color-only hover changes use `ease`; only perpetual motion is `linear`. ease-in has no place in UI. Treat keywords as families and choose an actual `cubic-bezier`.
+2. **Easing by family, as a real curve.** Arriving or leaving → ease-out family; repositioning on screen → ease-in-out; color-only hover → `ease`; only perpetual motion is `linear`. ease-in has no place in UI. Keywords are families — choose an actual `cubic-bezier`.
 3. **Duration under ~300ms for product UI** unless size, distance, or a steep curve justifies more — and say which. Curve first, then duration. Exits shorter than entrances.
 4. **Nothing appears from nothing.** Enter from `scale(0.9–0.97)` + opacity; trigger-anchored elements grow from their trigger; modals stay centered.
 5. **Interruptible where re-triggerable.** Transitions and springs, not `@keyframes`, for anything that can fire again mid-flight or be touched by a gesture.

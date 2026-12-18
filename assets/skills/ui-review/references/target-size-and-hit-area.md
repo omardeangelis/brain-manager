@@ -2,19 +2,17 @@
 
 What responds to a pointer: how large it is, and whether it matches what looks clickable.
 
-Target size belongs to the `ui-review` bar: 24 px by default, 44 or 48 px when the project says touch-first (`brain/chore/ui-review.md` → Project bar).
-
 ## Rule
 
 - **WCAG 2.2 2.5.8 Target Size (Minimum) (AA).** A pointer target is at least 24 × 24 CSS px, or spaced so that a 24 px circle centred on it touches no other target. Exempt: links inside a sentence, a control with an equivalent elsewhere, a browser default control, and a size that is essential.
 - **The project's standard.** The responding box meets the Project bar's target size: 24 px by default, 44 or 48 px when the project says touch-first. WCAG 2.2 2.5.5 Target Size (Enhanced) (AAA) is the 44 px level.
 - **The hit area equals the hover area** (named heuristic). Whatever highlights, changes the cursor, or reads as one control responds to a click over all of it. A row that highlights as a whole but toggles only on its label has dead padding, and its real target is the label.
-- **axe proves little here.** Its `target-size` rule is off by default, and it passes a small target that has spacing around it, so an axe pass says nothing about the project's standard.
+- **axe proves little here:** its `target-size` rule is off by default and passes a small target with spacing around it (SKILL.md → axe), so an axe pass says nothing about the project's standard.
 
 ## Project override
 
 In `brain/chore/ui-review.md` → Project bar:
-- the target-size standard (24 px by default; 44 or 48 px when the project says touch-first);
+- the target-size standard (default under Rule);
 - components where a smaller target is accepted (dense data tables, for example), each with its reason.
 
 ## Proof and evidence

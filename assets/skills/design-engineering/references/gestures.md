@@ -26,7 +26,7 @@ A solid drawer involves momentum, an overlay that dims in step with the drag, di
 
 ## Interruptibility
 
-The user must be able to catch a closing sheet and drag it back. Springs and CSS transitions retarget with their current velocity; `@keyframes` restart from zero and cannot be caught. **Nothing a gesture can touch uses a keyframe animation.**
+The user must be able to catch a closing sheet and drag it back, so **nothing a gesture can touch uses a keyframe animation** — springs and transitions retarget with their current velocity; keyframes restart from zero (`standards.md` §6).
 
 ## Linked values
 

@@ -21,11 +21,7 @@ Use this reference for the `$swarm-plan` phase.
 
 ## Research before task design
 
-Use your code-search tool (or Context7 for library docs / web search) when source context from installed or external packages matters.
-
-Use web search when your code-search tool (or Context7 for library docs / web search) is insufficient or when current API behavior matters.
-
-Prefer primary sources.
+Use your code-search tool (or Context7 for library docs) for installed or external packages; use web search when those fall short or current API behavior matters. Prefer primary sources.
 
 ## Planner behavior
 

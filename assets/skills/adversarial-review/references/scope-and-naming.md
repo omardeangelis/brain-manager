@@ -11,7 +11,7 @@ If ambiguous, prefer the explicit signal (a resolvable spec folder → B). State
 
 ## Step 2 — Gather the change set (the artifact)
 
-The "artifact" is the concrete set of changes the verifiers will judge. Resolve it explicitly from git/PR state — never run verifiers against an undefined scope, and never assume the diff.
+The "artifact" is the concrete set of changes the verifiers will judge. Resolve it explicitly from git/PR state — never run the classifier or verifiers against an undefined scope, and never assume a base branch, a source layout or the diff.
 
 Resolution order (use the first that applies to the user's intent):
 
@@ -62,7 +62,5 @@ If the target folder already contains a prior `REPORT.md`:
 
 ## Do not
 
-- Run the classifier or verifiers before the change set is concretely resolved.
-- Assume a base branch, a source layout, or a diff command — derive them from repo state.
 - Invent a spec backlink for a case A review — standalone reviews carry no spec links.
 - Place a case B review anywhere other than the spec's review folder that `review.location` resolves to.

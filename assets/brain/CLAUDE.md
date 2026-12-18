@@ -11,23 +11,20 @@ Primary skills here: `create-spec`, `create-plan`, `implement-spec`, `adversaria
 - Use `create-spec` to author a `SPEC.md` in the problem space (the *what*, not the *how*).
 - Use `create-plan` to turn an approved spec into an execution-ready `PLAN.md`. It wraps `grill-me`, `swarm-plan`, and `tdd` as inner phases.
 - Use `implement-spec` to execute an approved spec folder. Choose the execution mode inside the skill: `sequential` or `parallel`.
-- Use `docs-maintenance` to ingest a spec folder into the brain domain layer and create missing domain scaffolding when needed.
-- `docs-maintenance` owns the full ingest pipeline. It creates or updates the domain map/contract when needed, then writes flow pages first, then concept pages.
-- Do not hand-write `domains/<domain>/flows/` or `domains/<domain>/concepts/` pages when that ingest workflow applies.
-- `SPEC.md` and `IMPLEMENTATION-NOTES.md` remain the source material, but the ingest orchestrator may update their frontmatter/link bookkeeping (`ingested`, `last_ingested`, backlinks) as part of the pipeline.
+- Use `docs-maintenance` to ingest a spec folder into the brain domain layer. It owns the whole pipeline (see Ingest Workflow) and creates the domain map/contract when missing. Do not hand-write `domains/<domain>/flows/` or `domains/<domain>/concepts/` pages when that workflow applies.
 - Use `adversarial-review` as an independent, bias-free quality gate on a code change or spec implementation: it classifies the change (`review-classifier`) then fans out independent `adversarial-verifier` passes and writes a SHIP / DO-NOT-SHIP `REPORT.md`.
-- Use `prototype` — **explicit invocation only**, never auto-routed — to explore N genuinely different variants of one UI piece behind a visual picker. When the user approves a winner, `prototype` offers an optional, recommended **state sweep**: it lists every state the real feature can show, builds the missing ones on the prototype, captures each one, and waits for the user to approve the whole catalogue. Then `prototype` has `ux-advisor` and `ui-reviewer` review it in the browser, in parallel (the only point in the flow that spawns them), then hands the winner and both reviews to `create-spec`. When the reviews changed the winner, the user sees it again and approves it first. The winner is never integrated by hand, and the prototype surface is deleted once `implement-spec` lands the real implementation.
-- `design-engineering` is the motion-craft reference: it loads on its own whenever motion is written, reviewed, or fixed (standards with exact values, gestures, scroll, reduced motion, performance) and holds the review, audit, opportunities, diagnosis, and motion-brief procedures. Advisory motion work goes through the `design-engineer` agent, which routes to it. Its code examples are React; `chore/motion-stack.md` (written by its stack-adaptation procedure, at init or on first use) maps them to the project's own stack. Record project-specific motion decisions in `chore/` (e.g. `chore/motion.md`), not by editing the skill.
+- Use `prototype` — **explicit invocation only**, never auto-routed — to explore N genuinely different variants of one UI piece behind a visual picker. Once the user approves a winner, it offers an optional, recommended **state sweep**, then has `ux-advisor` and `ui-reviewer` review the winner in the browser, in parallel (the only point in the flow that spawns them), and hands the winner and both reviews to `create-spec`. The winner is never integrated by hand, and the prototype surface is deleted once `implement-spec` lands the real implementation.
+- `design-engineering` is the motion-craft reference: it loads on its own whenever motion is written, reviewed, or fixed. Advisory motion work goes through the `design-engineer` agent, which routes to it. Its code examples are React; `chore/motion-stack.md` maps them to the project's own stack. Record project-specific motion decisions in `chore/` (e.g. `chore/motion.md`), not by editing the skill.
 
 ### Advisor subagents
 
 Shipped advisor subagents live in `.agents/agents/` (symlinked into each capable provider, e.g. `.claude/agents/`). The spec-driven skills spawn them so reasoning is verified **without consuming the orchestrator's context**:
 
-- `ux-advisor` — reviews the UX of an approved, rendered UI for the people who will use it (whether everyone can finish the task, keyboard and screen-reader users included; every outcome the real system can return; leaving and interrupting mid-task; the copy; persona situations; what is already broken around it) and returns a few ranked decisions, each backed by observed evidence. Static UI goes to `ui-reviewer`, motion and interaction craft to `design-engineer`. Spawned only by `prototype` after the user approves a winner, or on explicit request for a live surface; it writes no files — `create-spec` turns its review into acceptance criteria and a `FLOW.md` map.
-- `ui-reviewer` — reviews the static UI of an approved, rendered UI (placement and geometry, widths and wrapping, contrast, focus-indicator visibility, target size and hit area, accessible-name markup, browser and device rendering). It measures in the browser with the tested probes of its companion skill `ui-review`, names the engine behind every finding, and returns a few ranked decisions, each backed by a measurement or an opened screenshot. Spawned only by `prototype`, in parallel with `ux-advisor`, after the user approves a winner, or on explicit request for a live surface; it writes no files — `create-spec` turns its review into acceptance criteria, one criterion where both reviewers name the same element. The UI pass of `adversarial-review` runs the same skill without spawning it.
+- `ux-advisor` — reviews the UX of an approved, rendered UI for the people who will use it and returns a few ranked decisions, each backed by observed evidence. Static UI goes to `ui-reviewer`, motion and interaction craft to `design-engineer`. Spawned only by `prototype` after the user approves a winner, or on explicit request for a live surface; it writes no files — `create-spec` turns its review into acceptance criteria and a `FLOW.md` map.
+- `ui-reviewer` — reviews the static UI of an approved, rendered UI (geometry, wrapping, contrast, focus visibility, target size, accessible names, browser rendering), measured in the browser with its companion skill `ui-review`. Spawned only by `prototype`, in parallel with `ux-advisor`, after the user approves a winner, or on explicit request for a live surface; it writes no files — `create-spec` turns its review into acceptance criteria, one criterion where both reviewers name the same element. The UI pass of `adversarial-review` runs the same skill without spawning it.
 - `adversarial-verifier` — clean-context quality gate that builds the strongest case against an artifact (spec, plan, or diff) and returns SHIP / DO NOT SHIP.
 - `review-classifier` — routes the `adversarial-review` pipeline (how many verifier passes, at what depth).
-- `design-engineer` — motion / interaction-craft advisor: motion budget and exact values (easing, durations, springs, reduced motion) in `create-plan`, pre-task motion decisions in `implement-spec`, the motion-craft bar for an `adversarial-review` verifier pass, and read-only motion audits written to `chore/animation-plans/`. Routes every mode to the shipped `design-engineering` skill (project tokens and documented motion decisions in `chore/` win over it), with a built-in baseline as fallback.
+- `design-engineer` — motion / interaction-craft advisor: the motion budget in `create-plan`, pre-task motion decisions in `implement-spec`, the motion-craft bar for an `adversarial-review` verifier pass, and read-only motion audits written to `chore/animation-plans/`. It routes to the `design-engineering` skill; project tokens and documented motion decisions in `chore/` win over it.
 
 > **No subagent runtime?** Most non-Claude tools cannot spawn subagents yet. When that is your case, do **not** skip the advisor steps — run the named advisor's charter (`.agents/agents/<name>.md`) inline in your main context: you lose the clean-context isolation but keep the same rubric and the same checks. Skipping is only for when the advisor file is not installed at all.
 
@@ -39,7 +36,7 @@ Non-negotiables every spec-driven skill respects:
 - One `SPEC.md` maps to one capability/epic; when child stories exist, their requirements are unified beneath it.
 - No code is written during `create-spec` or `create-plan`. Implementation happens only in `implement-spec`.
 - Tests describe behavior through public interfaces (see `tdd`). No horizontal slicing (all-tests-then-all-code).
-- Persistent implementation drift is tracked in `<techDebt>/<domain>/<spec>.md` (see Project configuration), not buried in spec folders.
+- Persistent implementation drift is tracked in `<techDebt>/<domain>/<spec>.md` (see Project configuration), not buried in spec folders; only temporary execution notes stay in the spec folder. During a spec's implementation `implement-spec` writes it; for any other code change that leaves code and `brain/` disagreeing (a hotfix, a refactor, a chore), `docs-maintenance` writes it.
 - Feature improvements found during work are proposed to the user and explained, and reach `feature-improvement/<domain>/<spec>.md` only once the user accepts them. No agent writes one on its own judgment (see `feature-improvement/` below).
 - Domain knowledge in `domains/` is written by `docs-maintenance`, not hand-authored.
 
@@ -87,7 +84,7 @@ Skills mark each gate with **Gate — `review.mode` ∈ {…}**. In a mode outsi
 
 ### Execution delegation
 
-`execution.delegation` decides who writes each task's code in `implement-spec`, in both execution modes (`sequential` runs one task at a time, `parallel` runs waves; delegation is independent of that choice).
+`execution.delegation` decides who writes each task's code in `implement-spec`, in both execution modes (`sequential` and `parallel`; delegation is independent of that choice).
 
 - `supervised` (default): the orchestrator supervises. It writes each task's RED test, hands the task to one worker on the model tier the task's `complexity` names (`low` → fast, `medium` → balanced, `high` → strongest), reviews the result itself, and sends back a concrete fix when it fails. After two failed reviews, a worker one tier up takes the task; after that, the orchestrator does it or reports a blocker. Only the orchestrator writes `PLAN.md`, `IMPLEMENTATION-NOTES.md`, tech debt and feature improvements.
 - `inline`: the orchestrator writes the code of `sequential` tasks itself, and `parallel` workers inherit its model.
@@ -98,20 +95,16 @@ Skills mark each gate with **Gate — `review.mode` ∈ {…}**. In a mode outsi
 
 ### `raw/` — Immutable Sources
 
-Human-authored source material. Agent reads but **never edits**.
-
-- `meetings/` — meeting notes, transcripts
-- `external/` — external docs, reference material
-- `assets/` — binary files, images, PDFs
+Human-authored source material (`meetings/`, `external/`, `assets/` for binaries, images, PDFs). Agent reads but **never edits**.
 
 ### `specs/` — Feature Specifications
 
-PM-authored specifications organized by domain. Agents should treat their product intent as source material and should not rewrite requirements casually, but the ingest orchestrator may update frontmatter/link bookkeeping when processing them into domain knowledge.
+PM-authored specifications organized by domain. Agents should treat their product intent as source material and should not rewrite requirements casually, but the ingest orchestrator may update frontmatter/link bookkeeping (`ingested`, `last_ingested`, backlinks) of `SPEC.md` and `IMPLEMENTATION-NOTES.md` when processing them into domain knowledge.
 
 - `specs/<domain>/<domain>-specs.md` — domain spec page map (entry point for discovery)
 - `specs/<domain>/<spec-name>/SPEC.md` — individual spec file
-- `specs/<domain>/<spec-name>/FLOW.md` — optional flow **map** (Goal · Persona situations · Entry points · Happy path · States · Accessibility · Persona dependencies). `create-spec` writes it only when the spec starts from an approved prototype reviewed by `ux-advisor`. Every requirement in it cites a `SPEC.md` acceptance criterion: `SPEC.md` is the only acceptance contract, and a requirement stated only in `FLOW.md` is a defect. Older files with Personas · Error paths · Edge cases sections are still read. Consumed by `create-plan`, `implement-spec`, and `docs-maintenance`
-- `specs/<domain>/<spec-name>/STATES.md` — optional state **matrix**: every state of the feature the user approved in the prototype's state sweep, with its real trigger, its source line, its widths, the acceptance criterion that holds it, and how to reach it on the real surface. `create-spec` writes it only from an approved sweep. Like `FLOW.md` it is a map: every row cites a `SPEC.md` criterion. `create-plan` plans a way to reach each state, `implement-spec` fills the Reach it cells, and the UI pass of `adversarial-review` opens every state on the real route
+- `specs/<domain>/<spec-name>/FLOW.md` — optional flow **map**. `create-spec` writes it only when the spec starts from an approved prototype reviewed by `ux-advisor`. Every requirement in it cites a `SPEC.md` acceptance criterion: `SPEC.md` is the only acceptance contract, and a requirement stated only in `FLOW.md` is a defect. Older files with Personas · Error paths · Edge cases sections are still read
+- `specs/<domain>/<spec-name>/STATES.md` — optional state **matrix** of every state the user approved in the prototype's state sweep. `create-spec` writes it only from an approved sweep. Like `FLOW.md` it is a map: every row cites a `SPEC.md` criterion. `create-plan` plans a way to reach each state, `implement-spec` fills the Reach it cells, and the UI pass of `adversarial-review` opens every state on the real route
 - `specs/<domain>/<spec-name>/PLAN.md` — optional implementation plan for that spec
 - `specs/<domain>/<spec-name>/IMPLEMENTATION-NOTES.md` — run-local reviewer context for that spec implementation; carries its own frontmatter and `ingested` tracking
 - `specs/<domain>/<spec-name>/RUBRIC.md` + `REPORT.md` — optional `adversarial-review` artifacts (routing rubric + SHIP/DO-NOT-SHIP verdict) for that spec implementation, under `review.location: spec-folder`
@@ -121,11 +114,9 @@ PM-authored specifications organized by domain. Agents should treat their produc
 `adversarial-review` outputs. One folder per review, holding `RUBRIC.md` (routing rubric) and `REPORT.md` (SHIP / DO-NOT-SHIP verdict).
 
 - **Standalone review** (case A, code not tied to a spec): always `<reviews>/<slug>/`.
-- **Spec-implementation review** (case B): in the spec's review folder, per `review.location`:
-  - `spec-folder` → `specs/<domain>/<spec>/`, next to `SPEC.md`;
-  - `review-tree` → `<reviews>/<domain>/<spec>/`, mirroring the spec path.
+- **Spec-implementation review** (case B): in the spec's review folder, per `review.location` (see Project configuration).
 
-`docs-maintenance` ingests each `REPORT.md`: it folds the durable findings into `<techDebt>/<domain>/<spec>.md` (case B) and marks the report `ingested: true`.
+`docs-maintenance` ingests each `REPORT.md`: it folds the durable findings into `<techDebt>/<domain>/<spec>.md` (case B) and marks the report `ingested: true`. Never hand-copy a `REPORT.md` into the tech-debt store.
 
 ### `feature-improvement/` — Feature Improvements
 
@@ -191,7 +182,7 @@ Agent-owned synthesis layer. This is where the LLM writes.
 ```yaml
 ---
 domain: auth | user-management | documents
-type: concept | flow | decision | contract | index | spec | implementation-notes | personas | feature-improvement
+type: concept | flow | decision | contract | index | spec | implementation-notes | personas | feature-improvement | review | review-rubric
 links: []
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
@@ -206,7 +197,7 @@ status: draft | review | approved | implemented
 
 `status` is required when `type: spec`, omitted for all others.
 
-### Domain pages (concepts, flows, decisions, contracts)
+### Domain pages (concepts, flows, decisions, contracts) and raw files
 
 ```yaml
 ingested: true | false
@@ -235,13 +226,6 @@ updated: YYYY-MM-DD
 
 `ingested: true` means the notes were processed by `docs-maintenance` and their deviations/surprises are reflected in the domain flow and concept pages. Set only by the ingest orchestrator — never by hand.
 
-### Raw files
-
-```yaml
-ingested: true | false
-last_ingested: YYYY-MM-DD | null
-```
-
 ## Ingest Workflow
 
 When processing source material into domain knowledge:
@@ -258,7 +242,7 @@ When processing source material into domain knowledge:
 
 - Use `[[wikilinks]]` freely between domains
 - A concept in one domain should link to related concepts in other domains
-- Backlinks from domain pages to source specs: `[[specs/domain/spec-name]]`
+- Backlinks from domain pages to source specs: `[[specs/<domain>/<spec>/SPEC]]`
 
 ## Lint Rules
 
@@ -266,11 +250,6 @@ When processing source material into domain knowledge:
 - Pages without frontmatter = malformed
 - Stale pages (not updated in 30+ days after related ingest) = review needed
 - Contradictions flagged but unresolved = action items
-
-## Relationship to the tech-debt store (`<techDebt>`)
-
-- `<techDebt>/<domain>/<spec>.md` owns persistent implementation drift tied to one spec; keep temporary execution notes in the spec folder instead
-- Durable review findings reach it through `docs-maintenance` (review ingest), never by hand-copying a `REPORT.md`
 
 ## Relationship to the feature-improvement store (`feature-improvement/`)
 

@@ -10,19 +10,13 @@ This procedure finds the project's UI stack. For anything other than React on th
 - **When a motion task starts and the profile is missing or stale.** Stale means the profile's Framework row no longer matches the project's manifests: the project migrated, a new app joined the monorepo, or a motion library was added or removed.
 - **On request** ("re-run the stack adaptation").
 
-Outside a brain project, run the same steps but put the translation in your answer instead of writing a file.
-
-A subagent that can neither ask the user nor search the web does not run this. It reports "stack profile missing" to its orchestrator and keeps its advice framework-neutral in the meantime (CSS, WAAPI, vanilla `motion`).
+Outside a brain project, run the same steps but put the translation in your answer instead of writing a file. A subagent that can neither ask nor research does not run this (SKILL.md → Stack).
 
 ## 1. Detect
 
 Base the stack on evidence, never on an assumption.
 
-- **Manifests.** `brain scan` prints a `frontend` line per manifest and a verdict note. Without the CLI, read the manifests yourself:
-  - every `package.json` outside `node_modules` (root and workspace apps);
-  - `pubspec.yaml`;
-  - `*.xcodeproj` / `Package.swift`;
-  - `build.gradle(.kts)`.
+- **Manifests.** `brain scan` prints a `frontend` line per manifest and a verdict note. Without the CLI, read them yourself: every `package.json` outside `node_modules` (root and workspace apps), `pubspec.yaml`, `*.xcodeproj` / `Package.swift`, `build.gradle(.kts)`.
 - **Exact versions** come from the lockfile (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`), not from the declared range.
 - **Also record:**
   - the rendering model: SPA, SSR with hydration, islands, or server templates;
@@ -206,7 +200,4 @@ Then follow the brain conventions:
 
 ## 6. Using the profile
 
-- **Read it before giving or writing framework-specific code**, and route every React API in the references through its Translation table. Values never change with the stack: the curve, duration, and spring feel stay the same, and only the API that carries them changes.
-- **An `unverified` row:** use it, but say so. Where a mistake would matter, prefer the framework-neutral route.
-- **A `none → fallback` row:** use the fallback. Never invent an API the stack doesn't have.
-- **A stale profile** (the framework or a motion library changed): run this procedure again before advising.
+Later motion tasks read the profile by the rules in SKILL.md → Stack: route every React API through the Translation table, say when a row is `unverified`, use the fallback for a `none` row, and run this procedure again when the profile is stale.

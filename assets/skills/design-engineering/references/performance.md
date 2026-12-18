@@ -62,7 +62,7 @@ It promotes an element to the GPU ahead of time. That cures the one-pixel "jump"
 
 ## So should JavaScript animation be avoided?
 
-No. Its cost only shows when heavy work overlaps the animation — uncommon, and now easy to spot. JavaScript libraries provide what CSS can't: real springs, shared-layout morphs, exit animations for removed elements, momentum gestures. Sensible split: **CSS for simple motion and anything that must stay accelerated; a library for complex, dynamic, gesture-driven motion.**
+No. Its cost only shows when heavy work overlaps the animation — uncommon, and easy to spot. The split between CSS and a library is in `library-pick.md`.
 
 ## Finding the cause of dropped frames
 

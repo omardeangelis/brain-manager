@@ -1,13 +1,6 @@
 # Brain Bookkeeping
 
-Use this reference while writing `RUBRIC.md` and `REPORT.md`, and after both exist. Read the repo-root `AGENTS.md` (fallback: `CLAUDE.md`) for the project's gates, `brain/AGENTS.md` for the canonical brain schema, and `brain/brain.config.json` for the paths (absent → the defaults in `brain/AGENTS.md` → Project configuration); this file specializes that schema for review artifacts.
-
-## Where the artifacts live
-
-- **Case B (spec implementation):** both artifacts live in the spec's review folder, chosen by `review.location`:
-  - `spec-folder` → inside the spec folder, alongside `SPEC.md` / `PLAN.md` / `FLOW.md`: `brain/specs/<domain>/<spec>/RUBRIC.md` + `REPORT.md`;
-  - `review-tree` → mirroring the spec path: `<reviews>/<domain>/<spec>/RUBRIC.md` + `REPORT.md`.
-- **Case A (standalone):** both artifacts live under a self-contained review folder (create `<reviews>/` if it does not exist yet): `<reviews>/<slug>/RUBRIC.md` + `REPORT.md`.
+Use this reference while writing `RUBRIC.md` and `REPORT.md`, and after both exist. It specializes the `brain/AGENTS.md` schema for review artifacts. Both artifacts live in the output folder resolved in [scope-and-naming.md](scope-and-naming.md) → Step 4.
 
 ## Wikilink path convention
 

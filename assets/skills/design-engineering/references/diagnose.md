@@ -35,7 +35,7 @@ Translate a vague "something's off" into a specific cause, then apply the smalle
 
 | Look for, in order | Change |
 | --- | --- |
-| Growing from `scale(0)`, or a fade with no movement at all | `scale(0.9–0.95)` plus opacity |
+| Growing from `scale(0)`, or a fade with no movement at all | `scale(0.9–0.97)` plus opacity |
 | The pivot point is wrong | Grow from the trigger (the primitive's origin variable); slow playback makes it obvious |
 | Two states visibly overlap during a crossfade | About 2px of `filter: blur()` while it transitions |
 | Parts of one component on different timings | Put them on one timing family |
@@ -44,15 +44,7 @@ Translate a vague "something's off" into a specific cause, then apply the smalle
 
 ### Janky, dropping frames
 
-| Look for, in order | Change |
-| --- | --- |
-| Layout properties being animated | `transform` / `opacity` |
-| Framework state set on every frame | Motion values or direct style writes |
-| A parent CSS variable moving the children | Set `transform` on the moving element |
-| Motion shorthands running while the page works hard | The full `transform` string, or CSS/WAAPI |
-| Blur above ~20px | Reduce it |
-
-More in `performance.md`.
+Work through the ordered checklist in `performance.md` → Finding the cause of dropped frames; the sections above it give the fix for each cause.
 
 ### Jumps, snaps, shifts
 
