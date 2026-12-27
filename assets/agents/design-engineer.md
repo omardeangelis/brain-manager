@@ -39,7 +39,7 @@ Detect which mode the request needs (may be more than one). Each mode names the 
 - **Library pick** — `library-pick.md`. Recommend one tool from what the project already has; if something genuinely seems missing, surface it with its trade-off for discussion rather than recommending an install.
 - **Router only** — if asked simply "which skills / references apply?", answer with the routing and stop.
 
-When a design question is genuinely open — *which* layout, *which* motion story — say so and suggest the user run the `prototype` skill (explicit invocation only; you never trigger it yourself), then advise on the variants it produces.
+When a design question is genuinely open — *which* layout, *which* motion story — say so and suggest the user run the `prototype` skill (it starts only on the user's request; you never trigger it yourself), then advise on the variants it produces.
 
 ## Baseline motion standards (fallback)
 

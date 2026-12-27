@@ -1,7 +1,6 @@
 ---
 name: prototype
-description: Build several genuinely different variants of one UI piece you describe (a toast, a pricing card, a hold-to-delete button) behind a live visual picker, then take the winner you pick through an optional state sweep and a `ux-advisor` + `ui-reviewer` review into `create-spec`. Use when a visual or interaction direction is still open — "prototype this", "show me a few versions of", "explore variants of". Explicit invocation only; it never triggers on its own. Not for reviewing or fixing existing UI.
-disable-model-invocation: true
+description: Build several genuinely different variants of one UI piece you describe (a toast, a pricing card, a hold-to-delete button) behind a live visual picker, then take the winner you pick through an optional state sweep and a `ux-advisor` + `ui-reviewer` review into `create-spec`. Use when a visual or interaction direction is still open — "prototype this", "show me a few versions of", "explore variants of". Run it only when the user asks for a prototype or for variants; otherwise suggest it. Not for reviewing or fixing existing UI.
 ---
 
 # Prototyping Variants
@@ -11,8 +10,8 @@ A divergence skill. It does ONE thing: take a described piece of UI ("a toast", 
 ## Contract
 
 - **Role:** UI divergence explorer — builds N genuinely different variants of one described piece behind a visual picker
-- **Entrypoint type:** public entrypoint, **explicit invocation only** (`disable-model-invocation: true`) — never auto-triggered by a routing table. Other skills and agents may *suggest* a run; only the user invokes it.
-- **Upstream:** the user describing a UI piece to explore; open visual/interaction questions surfaced during `create-spec` / `create-plan` (the flow suggests a run, the user invokes it)
+- **Entrypoint type:** public entrypoint, **on the user's request only** — typed as `/prototype` or asked in words, in which case the agent starts the skill itself. Never auto-triggered by a routing table: with no request from the user, other skills and agents may only *suggest* a run.
+- **Upstream:** the user describing a UI piece to explore; open visual/interaction questions surfaced during `create-spec` / `create-plan` (the flow suggests a run, the user asks for it)
 - **Delegates to:** nothing while exploring — single-thread by design. It consults the project's design knowledge during recon (see "In a brain project") and may brief the **`design-engineer`** agent for a motion review of the variants. After the user picks a winner, it offers the optional **state sweep** ([STATE-SWEEP.md](STATE-SWEEP.md)), then spawns the **`ux-advisor`** and **`ui-reviewer`** agents in parallel to review the winner (Phase 6) — the only point in the flow that spawns them
 - **Downstream:** `create-spec`, once the user has approved the winner as it stands after the reviews — never a hand integration. The winner's direction and exact values, the states approved at the state gate, and the decisions of the `ux-advisor` and `ui-reviewer` reviews enter `SPEC.md` (the UX ones also its `FLOW.md` map, the states its `STATES.md` matrix), then `PLAN.md`; production code is written by `implement-spec` under the project's own coding standards
 - **Precedence:** consumer of the project's design corpora — brand/identity rules win on color and typography, motion standards (the `design-engineering` skill, under the project's own tokens and documented motion decisions) win on anything motion, layout/aesthetic direction comes from the project's frontend-design guidance when it exists. Divergence never lowers their bars.
