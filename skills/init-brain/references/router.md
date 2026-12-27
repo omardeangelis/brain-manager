@@ -60,7 +60,7 @@ Add it once, under a "Knowledge base" or "Repo map" heading, adapted to the rout
 ```md
 ## Knowledge base and workflow
 
-The knowledge base and the spec-driven skill suite live under `brain/`; read `brain/AGENTS.md` before touching it. Feature work runs `create-spec` → `create-plan` → `implement-spec` → `docs-maintenance`; UI exploration runs `prototype` (explicit invocation only). The review policy and the project's paths live in `brain/brain.config.json`.
+The knowledge base and the spec-driven skill suite live under `brain/`; read `brain/AGENTS.md` before touching it. Feature work runs `create-spec` → `create-plan` → `implement-spec` → `docs-maintenance`; UI exploration runs `prototype` (on the user's request only). The review policy and the project's paths live in `brain/brain.config.json`.
 ```
 
 Edit **`AGENTS.md` only** once `CLAUDE.md` is a symlink — never hand-edit the holdout files.

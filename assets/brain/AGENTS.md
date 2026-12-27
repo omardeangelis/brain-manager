@@ -6,14 +6,14 @@ This file defines how any agent operates within `brain/`. Read it before creatin
 
 ## Skill Routing
 
-Primary skills here: `create-spec`, `create-plan`, `implement-spec`, `adversarial-review`, `docs-maintenance`, `grill-me`, `swarm-plan`, `tdd`, `simplify`, `design-engineering`, and `prototype` (explicit invocation only).
+Primary skills here: `create-spec`, `create-plan`, `implement-spec`, `adversarial-review`, `docs-maintenance`, `grill-me`, `swarm-plan`, `tdd`, `simplify`, `design-engineering`, and `prototype` (on the user's request only).
 
 - Use `create-spec` to author a `SPEC.md` in the problem space (the *what*, not the *how*).
 - Use `create-plan` to turn an approved spec into an execution-ready `PLAN.md`. It wraps `grill-me`, `swarm-plan`, and `tdd` as inner phases.
 - Use `implement-spec` to execute an approved spec folder. Choose the execution mode inside the skill: `sequential` or `parallel`.
 - Use `docs-maintenance` to ingest a spec folder into the brain domain layer. It owns the whole pipeline (see Ingest Workflow) and creates the domain map/contract when missing. Do not hand-write `domains/<domain>/flows/` or `domains/<domain>/concepts/` pages when that workflow applies.
 - Use `adversarial-review` as an independent, bias-free quality gate on a code change or spec implementation: it classifies the change (`review-classifier`) then fans out independent `adversarial-verifier` passes and writes a SHIP / DO-NOT-SHIP `REPORT.md`.
-- Use `prototype` — **explicit invocation only**, never auto-routed — to explore N genuinely different variants of one UI piece behind a visual picker. Once the user approves a winner, it offers an optional, recommended **state sweep**, then has `ux-advisor` and `ui-reviewer` review the winner in the browser, in parallel (the only point in the flow that spawns them), and hands the winner and both reviews to `create-spec`. The winner is never integrated by hand, and the prototype surface is deleted once `implement-spec` lands the real implementation.
+- Use `prototype` — **on the user's request only** (typed as `/prototype` or asked in words), never auto-routed — to explore N genuinely different variants of one UI piece behind a visual picker. Once the user approves a winner, it offers an optional, recommended **state sweep**, then has `ux-advisor` and `ui-reviewer` review the winner in the browser, in parallel (the only point in the flow that spawns them), and hands the winner and both reviews to `create-spec`. The winner is never integrated by hand, and the prototype surface is deleted once `implement-spec` lands the real implementation.
 - `design-engineering` is the motion-craft reference: it loads on its own whenever motion is written, reviewed, or fixed. Advisory motion work goes through the `design-engineer` agent, which routes to it. Its code examples are React; `chore/motion-stack.md` maps them to the project's own stack. Record project-specific motion decisions in `chore/` (e.g. `chore/motion.md`), not by editing the skill.
 
 ### Advisor subagents
