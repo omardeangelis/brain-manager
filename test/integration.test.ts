@@ -1337,6 +1337,12 @@ describe("README and EVAL — the shipped counts and lists", () => {
       expect(notes, needle).toContain(needle)
     }
 
+    // The 0.12.0 release notes name the prototype change and the upgrade.
+    const notes0120 = section(readme, "## Release notes — 0.12.0")
+    for (const needle of ["`prototype` starts on request", "`disable-model-invocation`", "Upgrading from 0.11"]) {
+      expect(notes0120, needle).toContain(needle)
+    }
+
     // The 0.11.0 release notes name the skill-doctor pass, the code-change path, the fixes and the upgrade.
     const notes0110 = section(readme, "## Release notes — 0.11.0")
     for (const needle of ["Leaner skills", "`references/code-change-ingest.md`", "`<techDebt>/<domain>/<spec>.md`", "`[[specs/<domain>/<spec>/SPEC]]`", "Upgrading from 0.10"]) {
